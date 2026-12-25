@@ -11,25 +11,34 @@ function out(int $status, array $body): never { http_response_code($status); ech
 function fail(string $error, int $status = 400): never { out($status, ['ok' => false, 'error' => $error]); }
 
 // ───────────── Settings of the mailbox ─────────────
-function store_path(): ?string {
+/** Folders above the public one. Each keeps a copy: the host may clean one of them. */
+function store_dirs(): array {
+    if ($d = getenv('CMCI_STORE')) return [$d];
     $root = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? dirname(__DIR__)), '/\\');
-    foreach (array_filter([getenv('CMCI_STORE') ?: null, dirname($root), dirname($root, 2)]) as $dir)
-        if (@is_file("$dir/cmci-mail.php") || @is_writable($dir)) return "$dir/cmci-mail.php";
-    return null;
+    $home = function_exists('posix_getpwuid') ? (string) (@posix_getpwuid(posix_geteuid())['dir'] ?? '') : '';
+    return array_values(array_unique(array_filter([dirname($root), dirname($root, 2), dirname($root, 3), $home], fn($d) => strlen($d) > 1 && !str_starts_with("$d/", "$root/"))));
 }
+const FILES = ['.cmci-mail', 'cmci-mail.php']; // the second name is the first version's
 const GUARD = "<?php http_response_code(404); exit; ?>\n";
 function settings(): ?array {
-    $f = store_path();
-    $s = $f && is_file($f) ? file_get_contents($f) : false;
-    return $s ? json_decode(substr($s, strlen(GUARD)), true) : null;
+    $best = null;
+    foreach (store_dirs() as $dir) foreach (FILES as $name) {
+        $s = @is_file("$dir/$name") ? (string) @file_get_contents("$dir/$name") : '';
+        if (str_starts_with($s, GUARD)) $s = substr($s, strlen(GUARD));
+        $s = json_decode($s, true);
+        if (is_array($s) && isset($s['key']) && ($s['at'] ?? 0) >= ($best['at'] ?? -1)) $best = $s;
+    }
+    return $best;
 }
 function save_settings(array $s): bool {
-    $f = store_path();
-    if (!$f) return false;
-    $tmp = "$f." . bin2hex(random_bytes(4));
-    if (@file_put_contents($tmp, GUARD . json_encode($s)) === false) return false;
-    @chmod($tmp, 0600);
-    return rename($tmp, $f);
+    $saved = 0;
+    foreach (store_dirs() as $dir) {
+        $tmp = "$dir/.cmci-mail." . bin2hex(random_bytes(4));
+        if (@file_put_contents($tmp, json_encode(['at' => time()] + $s)) === false) continue;
+        @chmod($tmp, 0600);
+        if (@rename($tmp, "$dir/.cmci-mail")) $saved++; else @unlink($tmp);
+    }
+    return $saved > 0;
 }
 
 // ───────────── SMTP ─────────────
@@ -131,7 +140,7 @@ try {
     switch ($_GET['do'] ?? '') {
         case 'status':
             if (!$admin()) fail('session', 403);
-            out(200, ['ok' => true, 'store' => store_path() !== null, 'mail' => $s ? array_diff_key($s, ['pass' => 1, 'key' => 1]) : null]);
+            out(200, ['ok' => true, 'store' => (bool) array_filter(store_dirs(), fn($d) => @is_writable($d)), 'mail' => $s ? array_diff_key($s, ['pass' => 1, 'key' => 1, 'at' => 1]) : null]);
 
         case 'setup':
             if (!$admin()) fail('session', 403);
@@ -149,6 +158,15 @@ try {
             [$status] = supabase('rpc/register_mailer', ['p_key_hash' => hash('sha256', $new['key'])], $token);
             if ($status >= 300) fail('database', 500);
             out(200, ['ok' => true]);
+
+        case 'probe': // temporary: where do files survive a publication? No path, no content.
+            $seen = [];
+            foreach (store_dirs() as $dir) {
+                $f = "$dir/.cmci-probe";
+                if (!@is_file($f)) { $new = true; @file_put_contents($f, (string) time()); }
+                $seen[] = ['depth' => substr_count($dir, '/'), 'writable' => @is_writable($dir), 'marker' => (int) @file_get_contents($f), 'old' => @is_file("$dir/cmci-mail.php"), 'now' => @is_file("$dir/.cmci-mail"), 'changed' => (int) @filemtime($dir), 'born' => (int) @filectime($dir)];
+            }
+            out(200, ['time' => time(), 'depth' => substr_count((string) $_SERVER['DOCUMENT_ROOT'], '/'), 'built' => (int) @filemtime(__FILE__), 'dirs' => $seen]);
 
         case 'code':
             if (!$s) fail('config', 503);

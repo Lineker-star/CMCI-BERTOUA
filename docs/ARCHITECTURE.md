@@ -59,7 +59,7 @@ Add a file `supabase/migrations/<YYYYMMDDHHMMSS>_name.sql`; never edit one that 
 
 ## E-mail and the second login step
 
-`public/api/mail.php` runs on Hostinger and sends every e-mail through the mailbox set in the admin. The mailbox password and a random key are stored in `cmci-mail.php`, one level **above** `public_html`; the database only knows the key's fingerprint.
+`public/api/mail.php` runs on Hostinger and sends every e-mail through the mailbox set in the admin. The mailbox password and a random key are stored in `.cmci-mail`, with a copy in each folder **above** `public_html`; the database only knows the key's fingerprint.
 
 1. The password opens a Supabase session, but `is_staff()` and `is_admin()` stay false, so every access rule refuses.
 2. The browser asks `mail.php` for a code. The database creates it only for a caller that holds the key, and stores its hash. The browser never sees it.
