@@ -4,7 +4,7 @@ import { countdown, nextProgram, toIcs, weekBars } from "../src/lib/schedule";
 import { BLOCKS } from "../src/lib/blocks";
 import { LANG_CODES, href, localizeRow, pick, resolve } from "../src/lib/i18n";
 import { RESERVED, seedNav, seedPages, seedSections } from "../src/lib/pages";
-import { dayName, distanceKm, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
+import { dayName, distanceKm, loginEmail, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
 
 const programs = seedRows("programs");
 const at = (local: string) => new Date(`${local}:00+01:00`); // Bertoua time
@@ -55,6 +55,7 @@ describe("utils", () => {
       expect(youtubeId(u)).toBe("dQw4w9WgXcQ");
     expect(youtubeId("https://example.com")).toBeNull();
   });
+  it("accepts a user name at login", () => expect([loginEmail(" CMCIBertoua.com "), loginEmail("Marie@Test.cm"), loginEmail("")]).toEqual(["admin@cmcibertoua.com", "marie@test.cm", ""]));
   it("neutralises formulas in CSV", () => expect(toCsv([{ a: '=HYPERLINK("x")' }])).toContain(`"'=HYPERLINK(""x"")"`));
   it("measures distances", () => expect(distanceKm({ lat: 4.5786, lng: 13.6846 }, { lat: 3.848, lng: 11.502 })).toBeCloseTo(255, -1));
 });

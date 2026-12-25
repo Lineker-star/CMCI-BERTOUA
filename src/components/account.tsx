@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
-import { comma, formatDate } from "@/lib/utils";
+import { comma, formatDate, loginEmail } from "@/lib/utils";
 import { FieldInput } from "./forms";
 import { m as mark, type T } from "@/lib/i18n";
 import { L, useAuth, useI18n } from "./providers";
@@ -44,7 +44,7 @@ export function AuthForm({ after = "/espace/" }: { after?: string }) {
   const auth = supabase.auth;
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget), email = String(f.get("email") ?? "").trim(), password = String(f.get("password") ?? "");
+    const f = new FormData(e.currentTarget), email = loginEmail(String(f.get("email") ?? "")), password = String(f.get("password") ?? "");
     setBusy(true); setMsg(null);
     if (mode === "login") {
       const { error } = await auth.signInWithPassword({ email, password });
@@ -68,7 +68,8 @@ export function AuthForm({ after = "/espace/" }: { after?: string }) {
       <h1 className="h2">{t(TEXT[mode][0])}</h1>
       <form onSubmit={onSubmit} className="mt-6 grid gap-5" key={mode}>
         {mode === "signup" && <FieldInput f={{ name: "full_name", label: mark("Nom complet"), required: true, autoComplete: "name" }} />}
-        {mode !== "reset" && <FieldInput f={{ name: "email", label: mark("E-mail"), type: "email", required: true, autoComplete: "email", max: 200 }} />}
+        {mode === "login" && <FieldInput f={{ name: "email", label: mark("E-mail ou identifiant"), required: true, autoComplete: "username", max: 200 }} />}
+        {(mode === "signup" || mode === "forgot") && <FieldInput f={{ name: "email", label: mark("E-mail"), type: "email", required: true, autoComplete: "email", max: 200 }} />}
         {mode !== "forgot" && (
           <div>
             <label htmlFor="pw" className="mb-1.5 block font-medium text-ink">{t("Mot de passe")}</label>

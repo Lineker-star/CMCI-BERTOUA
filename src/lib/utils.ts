@@ -14,6 +14,8 @@ export const dayName = (d: number, lang: Lang = "fr") => { const s = formatDate(
 export const slugify = (s: string) => norm(s).replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 /** Accepts a YouTube link or a bare ID. */
 export const youtubeId = (s: string) => s.trim().match(/^[\w-]{11}$/)?.[0] ?? s.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/)?.[1] ?? null;
+/** A user name such as "cmcibertoua.com" stands for the address admin@cmcibertoua.com. */
+export const loginEmail = (s: string) => { const v = s.trim().toLowerCase(); return v && !v.includes("@") ? `admin@${v}` : v; };
 export const duration = (min: number, t: T = fill) => (min < 60 ? t("{n} min", { n: min }) : t("{h} h {m}", { h: Math.floor(min / 60), m: String(min % 60).padStart(2, "0") }));
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const r = Math.PI / 180, x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
