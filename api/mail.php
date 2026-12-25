@@ -140,7 +140,7 @@ try {
             if (!preg_match('/^[a-z0-9.-]+$/', $new['host']) || !in_array($new['port'], $ports, true) || !filter_var($new['from'], FILTER_VALIDATE_EMAIL) || !filter_var($new['reply'], FILTER_VALIDATE_EMAIL)) fail('invalid');
             // The stored password is only reused for the very same mailbox.
             if ($new['pass'] === '' && $s && $s['host'] === $new['host'] && $s['user'] === $new['user']) $new['pass'] = $s['pass'];
-            if ($new['host'] === 'smtp.gmail.com') $new['pass'] = str_replace(' ', '', $new['pass']);
+            if ($new['host'] === 'smtp.gmail.com') $new['pass'] = preg_replace('/[^a-z0-9]+/i', '', $new['pass']);
             if ($new['pass'] === '') fail('auth');
             $c = smtp_open($new); // proves that the mailbox accepts us before anything is saved
             fwrite($c, "QUIT\r\n");
