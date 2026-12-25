@@ -22,7 +22,7 @@ Adresse : `/admin/`. Il faut un compte avec le rôle **éditeur** (contenu du si
 
 ## Codes de connexion et messagerie
 
-Dans **E-mails et sécurité** : choisissez Gmail ou Hostinger, entrez l’adresse et son mot de passe, puis confirmez un premier code. À partir de là, toute l’équipe reçoit un code à chaque nouvelle connexion ; un appareil reste reconnu 7 jours.
+Dans **E-mails et sécurité** : choisissez Gmail ou Hostinger, entrez l’adresse et son mot de passe, puis confirmez le premier code, envoyé dès l’enregistrement. À partir de là, toute l’équipe reçoit un code à chaque nouvelle connexion ; un appareil reste reconnu 7 jours.
 
 Les réponses des visiteurs à vos e-mails arrivent dans la messagerie, pas dans l’administration.
 

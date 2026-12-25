@@ -28,7 +28,7 @@ export function useAccess(user?: string) {
 export function CodeForm({ onDone, auto = false }: { onDone: () => void; auto?: boolean }) {
   const { t, lang } = useI18n();
   const [to, setTo] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [wait, setWait] = useState(0), [code, setCode] = useState("");
-  const started = useRef(false);
+  const started = useRef(false), asked = auto || !!to; // no empty box before a code is on its way
   const send = useCallback(async () => {
     setBusy(true); setError(""); setCode("");
     const r = await mailer("code", { lang });
@@ -47,13 +47,13 @@ export function CodeForm({ onDone, auto = false }: { onDone: () => void; auto?: 
   const submit = (e: FormEvent) => { e.preventDefault(); if (code.length === 6) confirm(code); };
   return (
     <form onSubmit={submit} className="grid gap-4">
-      {to && <p role="status">{t("Un code à 6 chiffres vient d’être envoyé à {email}. Il est valable 10 minutes.", { email: to })}</p>}
-      <div><label htmlFor="code" className="mb-1.5 block font-medium text-ink">{t("Code reçu par e-mail")}</label>
-        <input id="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} autoFocus={auto}
-          onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) confirm(v); }} className="field max-w-64 text-center font-display text-3xl font-bold tracking-[0.35em]" /></div>
+      {to && <div role="status" className="rounded-lg bg-sky p-4 text-ink"><p className="font-medium">{t("Un code à 6 chiffres vient d’être envoyé à {email}. Il est valable 10 minutes.", { email: to })}</p><p className="mt-1 text-sm">{t("Rien reçu après une minute ? Regardez dans les courriers indésirables et dans « Tous les messages ».")}</p></div>}
+      {asked && <div><label htmlFor="code" className="mb-1.5 block font-medium text-ink">{t("Code reçu par e-mail")}</label>
+        <input id="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} autoFocus
+          onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) confirm(v); }} className="field max-w-64 text-center font-display text-3xl font-bold tracking-[0.35em]" /></div>}
       <Notice error={error} />
-      <div className="flex flex-wrap gap-3"><button type="submit" disabled={busy || code.length !== 6} className="btn-blue">{t("Valider")}</button>
-        <button type="button" disabled={busy || wait > 0} onClick={send} className="btn-line">{wait ? t("Renvoyer dans {n} s", { n: wait }) : to || auto ? t("Renvoyer un code") : t("Recevoir un code")}</button></div>
+      <div className="flex flex-wrap gap-3">{asked && <button type="submit" disabled={busy || code.length !== 6} className="btn-blue">{t("Valider")}</button>}
+        <button type="button" disabled={busy || wait > 0} onClick={send} className={asked ? "btn-line" : "btn-blue"}>{wait ? t("Renvoyer dans {n} s", { n: wait }) : asked ? t("Renvoyer un code") : t("Recevoir un code")}</button></div>
     </form>
   );
 }
@@ -70,7 +70,7 @@ type Kind = keyof typeof PRESETS;
 type Box = { host: string; port: number; user: string; from: string; name: string; reply: string };
 export function Security({ access, check }: { access: Access; check: () => void }) {
   const { t } = useI18n();
-  const [box, setBox] = useState<Box | null | undefined>(), [kind, setKind] = useState<Kind>("gmail"), [error, setError] = useState(""), [ok, setOk] = useState(""), [busy, setBusy] = useState(false);
+  const [box, setBox] = useState<Box | null | undefined>(), [kind, setKind] = useState<Kind>("gmail"), [error, setError] = useState(""), [ok, setOk] = useState(""), [busy, setBusy] = useState(false), [saved, setSaved] = useState(0);
   useEffect(() => {
     mailer("status").then((r) => {
       if (!r.ok) setError(mailError(r.error)); else if (!r.store) setError(mailError("store"));
@@ -85,7 +85,7 @@ export function Security({ access, check }: { access: Access; check: () => void 
     const r = await mailer("setup", { ...f, host: kind === "other" ? f.host : p.host, port: Number(kind === "other" ? f.port : p.port), from: kind === "other" ? f.from : f.user });
     setBusy(false);
     if (!r.ok) return setError(mailError(r.error));
-    setOk(m("La messagerie est connectée. Demandez maintenant un code pour vérifier la réception.")); check();
+    setOk(m("La messagerie est connectée.")); setSaved((n) => n + 1); check();
   }
   const input = (name: string, label: string, props: Record<string, unknown> = {}) => <label className="grid gap-1.5 font-medium text-ink">{label}<input name={name} dir="ltr" className="field font-normal" required {...props} /></label>;
   if (access.old) return <><Head title={t("E-mails et sécurité")} /><Notice error={mailError("database")} /></>;
@@ -111,7 +111,7 @@ export function Security({ access, check }: { access: Access; check: () => void 
           </form>
         )}
       </section>
-      {access.mail && !access.login_code && <section className="tile mt-6 p-5 sm:p-8"><h2 className="mb-4 text-xl font-semibold">{t("Activer la vérification en deux étapes")}</h2><CodeForm onDone={() => { setOk(""); check(); }} /></section>}
+      {access.mail && !access.login_code && <section className="tile mt-6 p-5 sm:p-8"><h2 className="mb-4 text-xl font-semibold">{t("Activer la vérification en deux étapes")}</h2><CodeForm key={saved} auto={saved > 0} onDone={() => { setOk(""); check(); window.scrollTo({ top: 0 }); }} /></section>}
     </div>
   );
 }
