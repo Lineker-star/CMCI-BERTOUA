@@ -1,0 +1,64 @@
+3:"$Sreact.fragment"
+4:"/_next/static/chunks/12zzghlqdi8c5.js"
+5:I[39756,["$4"],"default"]
+6:I[37457,["$4"],"default"]
+d:"/_next/static/chunks/3a1pwyietf95x.js"
+e:"/_next/static/chunks/1_renz1i49gj1.js"
+f:"/_next/static/chunks/33z_q5hi-stk9.js"
+10:I[20470,["$d","$e","$f"],"Article"]
+18:"ViewportBoundary"
+19:I[97367,["$4"],"$18"]
+1a:"MetadataBoundary"
+1b:I[97367,["$4"],"$1a"]
+1c:"$Sreact.suspense"
+1d:I[27201,["$4"],"IconMark"]
+8:X
+8:C
+9:X
+11:T454,Je m’appelle Marie-Claire. En janvier 2025, les médecins m’ont annoncé un diagnostic qui a changé ma vie. Une masse avait été détectée et les tests confirmaient quelque chose de grave. J’étais dévastée.
+
+C’est ma voisine, membre de l’Église du QG, qui m’a invitée à la Nuit de Prière du mois de février. Je n’avais rien à perdre. Je suis venue avec mon dossier médical dans mon sac et de la peur dans le cœur.
+
+Ce soir-là, le Pasteur Alphonse Tawet a prié spécifiquement pour les malades. Quand il a posé la main sur ma tête, j’ai senti une chaleur traverser tout mon corps. Je ne peux pas l’expliquer autrement.
+
+Deux semaines plus tard, lors du contrôle médical, le médecin était perplexe. La masse avait disparu. Les nouvelles analyses ne montraient rien d’anormal. Le médecin lui-même ne pouvait pas l’expliquer.
+
+Je rends gloire à Dieu pour ce miracle. Je suis aujourd’hui membre active de l’Église du QG et je témoigne partout de ce que Dieu a fait pour moi.
+
+Si vous traversez une épreuve, venez à l’Église. Dieu répond encore.12:T441,Le Prof. Zacharias Tanee Fomum disait souvent que la prière n’est pas une option pour le croyant — c’est son oxygène spirituel. À l’Église du Quartier Général de Bertoua, nous avons hérité de cette conviction profonde que les nations se gagnent à genoux avant de se gagner sur le terrain.
+
+Chaque mercredi soir, des centaines de fidèles se réunissent pour la Nuit de Prière de Vision. Ce n’est pas un programme parmi d’autres — c’est le moteur de tout ce que nous faisons. Les centres qui s’ouvrent, les vies qui changent, les familles qui se restaurent — tout cela commence dans la chambre de prière.
+
+La prière intercessive est une arme de guerre spirituelle. Elle déplace les gouvernements des ténèbres sur les villes et les nations. Quand nous prions pour la Région de l’Est, nous déclarons que cette région appartient à Dieu et qu’elle sera un point de lumière pour toute l’Afrique centrale.
+
+Rejoignez-nous chaque mercredi à 22h00 à la Mega Église pour la Nuit de Prière. Venez avec vos fardeaux et repartez avec la victoire.13:T504,L’Église n’est pas une institution repliée sur elle-même. Elle est, par nature et par vocation, une force de transformation pour la société qui l’entoure. À Bertoua, l’Église du Quartier Général prend cette mission au sérieux.
+
+Nous croyons que l’Évangile a le pouvoir de transformer non seulement les individus, mais aussi les familles, les quartiers et les villes entières. C’est pourquoi nos activités dépassent les murs de l’église.
+
+## Nos engagements sociaux
+
+Le Département Social & Humanitaire coordonne des actions régulières dans les quartiers défavorisés de Bertoua. Des distributions alimentaires, des visites dans les hôpitaux et des programmes d’aide aux orphelins font partie de notre engagement permanent.
+
+L’éducation est aussi au cœur de notre vision. Nous encourageons les jeunes à exceller académiquement et nous offrons des programmes de mentorat pour les aider à développer leur potentiel.
+
+## Notre vision pour Bertoua
+
+Nous rêvons d’une Bertoua où chaque famille connaît la paix de Dieu, où chaque enfant a accès à une éducation de qualité, et où l’Église est reconnue comme un pilier de la communauté.
+
+Rejoignez-nous dans cette mission. Ensemble, nous pouvons transformer notre ville.c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":[[["$","$L10",null,{"post":{"id":"d1684b0c-92f4-4018-b8bf-5fde7d2264a0","slug":"trois-nouveaux-centres-ouverts-dans-la-region-de-lest","title":"Trois nouveaux centres ouverts dans la Région de l’Est","excerpt":"Une avancée stratégique dans le rayon des 100 km autour de Bertoua.","body":"La Province Spirituelle du QG enregistre une avancée historique en ce mois d’avril 2025 avec l’ouverture officielle de trois nouveaux centres locaux dans la Région de l’Est du Cameroun.\r\n\r\nLes trois nouveaux centres sont situés à :\r\n\r\n- Mbang-Mboum, sur l’axe Belabo-Bertoua\r\n- Kagnol, dans l’arrondissement de Doumaintang\r\n- Tindamba, sur la route de Mandjou\r\n\r\nCes ouvertures portent à 52 le nombre de centres actifs sous l’autorité spirituelle de l’Église du Quartier Général. Chaque centre est dirigé par un pasteur formé et envoyé depuis le QG, avec un programme aligné sur le programme hebdomadaire de la Mega Église.\r\n\r\nLa vision est claire : couvrir chaque localité dans un rayon de 100 km autour de Bertoua avec un centre de l’Église. Nous y sommes presque.\r\n\r\nSi vous souhaitez ouvrir un centre dans votre localité, contactez le Bureau Missions au +237 651 852 025.","category":"missions","image_url":"/images/qg-exterieur.webp","published_on":"2026-05-22","is_published":true,"created_at":"2026-12-25T00:58:32.866908+00:00","updated_at":"2026-12-25T06:46:21.294294+00:00","translations":{}},"more":[{"id":"3a1b5ee5-760d-441d-9ff6-401d946953b5","slug":"de-la-nuit-de-priere-a-la-guerison-un-temoignage","title":"De la nuit de prière à la guérison — un témoignage","excerpt":"Le témoignage de Marie-Claire, de la peur du diagnostic à l’action de grâce.","body":"$11","category":"temoignage","image_url":"/images/assemblee-debout.webp","published_on":"2026-05-22","is_published":true,"created_at":"2026-12-25T00:58:32.866908+00:00","updated_at":"2026-12-25T06:46:21.294294+00:00","translations":{}},{"id":"bd2919cf-0b27-4385-95e6-8fef8342bcf7","slug":"la-priere-qui-transforme-les-nations","title":"La prière qui transforme les nations","excerpt":"Méditation sur l’héritage de prière du Prof. Z.T. Fomum.","body":"$12","category":"enseignement","image_url":"/images/galerie/culte-36.webp","published_on":"2026-05-22","is_published":true,"created_at":"2026-12-25T00:58:32.866908+00:00","updated_at":"2026-12-25T06:46:21.294294+00:00","translations":{}},{"id":"f6e780a9-1736-4d31-97ce-5bc0b559722c","slug":"leglise-et-son-role-dans-la-transformation-de-la-cite","title":"L’Église et son rôle dans la transformation de la cité","excerpt":"Réflexion pastorale sur la mission sociale et culturelle de l’Église dans Bertoua.","body":"$13","category":"societe","image_url":"/images/pasteur-akoa.webp","published_on":"2026-05-22","is_published":true,"created_at":"2026-12-25T00:58:32.866908+00:00","updated_at":"2026-12-25T06:46:21.294294+00:00","translations":{}}]}],"$L14"],["$L15"],"$L16"]}],"p":"$@17","v":null,"s":"$9"}}]]
+a:[["children",{"s":{"n":"slug","t":"d","k":"trois-nouveaux-centres-ouverts-dans-la-region-de-lest","s":["article"]},"h":131168,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@b","v":"$8","s":"$9"},"c":"$Qc"}]]
+2:[["children",{"s":"blog","h":262208,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"fr","s":["admin"]},"h":393264,"c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":262224,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#081733"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Trois nouveaux centres ouverts dans la Région de l’Est | CMCI Bertoua"}],["$","meta","1",{"name":"description","content":"Une avancée stratégique dans le rayon des 100 km autour de Bertoua."}],["$","link","2",{"rel":"manifest","href":"/manifest.webmanifest"}],["$","link","3",{"rel":"canonical","href":"https://cmcibertoua.com/fr/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","4",{"rel":"alternate","hrefLang":"fr","href":"https://cmcibertoua.com/fr/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","5",{"rel":"alternate","hrefLang":"en","href":"https://cmcibertoua.com/en/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","6",{"rel":"alternate","hrefLang":"es","href":"https://cmcibertoua.com/es/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","7",{"rel":"alternate","hrefLang":"ar","href":"https://cmcibertoua.com/ar/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","8",{"rel":"alternate","hrefLang":"zh","href":"https://cmcibertoua.com/zh/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","9",{"rel":"alternate","hrefLang":"ko","href":"https://cmcibertoua.com/ko/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","link","10",{"rel":"alternate","hrefLang":"x-default","href":"https://cmcibertoua.com/fr/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","meta","11",{"property":"og:title","content":"Trois nouveaux centres ouverts dans la Région de l’Est"}],["$","meta","12",{"property":"og:description","content":"Une avancée stratégique dans le rayon des 100 km autour de Bertoua."}],["$","meta","13",{"property":"og:url","content":"https://cmcibertoua.com/fr/blog/trois-nouveaux-centres-ouverts-dans-la-region-de-lest/"}],["$","meta","14",{"property":"og:site_name","content":"CMCI Bertoua"}],["$","meta","15",{"property":"og:locale","content":"fr_FR"}],["$","meta","16",{"property":"og:image","content":"https://cmcibertoua.com/images/qg-exterieur.webp"}],["$","meta","17",{"property":"og:locale:alternate","content":"en_GB"}],["$","meta","18",{"property":"og:locale:alternate","content":"es_ES"}],["$","meta","19",{"property":"og:locale:alternate","content":"ar_AR"}],["$","meta","20",{"property":"og:locale:alternate","content":"zh_CN"}],["$","meta","21",{"property":"og:locale:alternate","content":"ko_KR"}],["$","meta","22",{"property":"og:type","content":"website"}],["$","meta","23",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","24",{"name":"twitter:title","content":"Trois nouveaux centres ouverts dans la Région de l’Est"}],["$","meta","25",{"name":"twitter:description","content":"Une avancée stratégique dans le rayon des 100 km autour de Bertoua."}],["$","meta","26",{"name":"twitter:image","content":"https://cmcibertoua.com/images/qg-exterieur.webp"}],["$","link","27",{"rel":"icon","href":"/icon.png"}],["$","link","28",{"rel":"apple-touch-icon","href":"/apple-icon.png"}],["$","$L1d","29",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$9"}},"u":"$@1f","b":"qMRwndStkeF-uofTX1usp"}
+20:I[97367,["$4"],"OutletBoundary"]
+14:["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Trois nouveaux centres ouverts dans la Région de l’Est\",\"inLanguage\":\"fr\",\"datePublished\":\"2026-05-22\",\"image\":\"https://cmcibertoua.com/images/qg-exterieur.webp\",\"publisher\":{\"@type\":\"Organization\",\"name\":\"CMCI Bertoua\"}}"}}]
+15:["$","script","script-0",{"src":"/_next/static/chunks/33z_q5hi-stk9.js","async":true}]
+16:["$","$L20",null,{"children":["$","$1c",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+1f:true
+9:300
+21:null
+9:C
+b:"$undefined"
+7:"$undefined"
+1e:"$undefined"
+17:"$undefined"

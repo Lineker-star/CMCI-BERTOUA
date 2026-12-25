@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002F[lang]","\u002F[lang]\u002F[slug]","\u002F[lang]\u002Fblog\u002F[slug]","\u002F[lang]\u002Fblog\u002Farticle","\u002F[lang]\u002Fconnexion","\u002F[lang]\u002Fespace","\u002F[lang]\u002Fpage","\u002F[lang]\u002Frecherche"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

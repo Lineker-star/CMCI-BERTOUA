@@ -1,0 +1,8 @@
+User-Agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /*/espace/
+Disallow: /*/connexion/
+Disallow: /*/recherche/
+
+Sitemap: https://cmcibertoua.com/sitemap.xml
