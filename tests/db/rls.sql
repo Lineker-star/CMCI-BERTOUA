@@ -18,6 +18,11 @@ update profiles set role = 'editor' where email = 'editor@test';
 update profiles set role = 'admin' where email = 'admin@test';
 select pg_temp.eq('select count(*) from centres', 49);
 update posts set is_published = false where slug = 'la-priere-qui-transforme-les-nations';
+select pg_temp.eq('select count(*) from pages', 17);
+select pg_temp.eq($$select count(*) from posts where translations -> 'ko' ->> 'title' is not null$$, 6);
+select pg_temp.eq($$select count(*) from pages where title ? 'ar' and title ? 'zh'$$, 17);
+select pg_temp.eq('select count(*) from content_history', 0); -- migrations leave no trace
+update pages set is_published = false where slug = 'dons';
 
 -- Visitor
 set role anon;
@@ -36,6 +41,12 @@ select pg_temp.denied($$insert into donations (full_name, phone, amount_xaf, pur
 select pg_temp.denied($$insert into prayer_requests (subject, message, user_id) values ('x', 'xx', '00000000-0000-0000-0000-000000000001')$$);
 select pg_temp.denied($$select set_user_role('00000000-0000-0000-0000-000000000001', 'admin')$$);
 select pg_temp.denied($$insert into storage.objects (bucket_id, name) values ('media', 'x')$$);
+select pg_temp.eq('select count(*) from pages', 16); -- the hidden page is not listed
+select pg_temp.denied('update pages set sort_order = 1');
+select pg_temp.denied('delete from sections');
+select pg_temp.denied($$insert into nav_items (label, href) values ('{"fr":"x"}', '/')$$);
+select pg_temp.denied($$insert into ui_texts (slug, value) values ('x', '{}')$$);
+select pg_temp.denied('select * from content_history');
 reset role;
 
 -- Member
@@ -52,6 +63,9 @@ select pg_temp.eq('select count(*) from donations', 1);
 select pg_temp.affects($$update donations set status = 'confirme'$$, 0);
 select pg_temp.affects($$update posts set title = 'x'$$, 0);
 select pg_temp.denied($$insert into storage.objects (bucket_id, name) values ('media', 'x')$$);
+select pg_temp.affects('update sections set sort_order = 1', 0);
+select pg_temp.denied($$insert into sections (page, type) values ('contact', 'text')$$);
+select pg_temp.eq('select count(*) from content_history', 0);
 reset role;
 
 -- Editor: content yes, confidential requests no
@@ -64,6 +78,18 @@ select pg_temp.eq('select count(*) from prayer_requests', 0);
 select pg_temp.eq('select count(*) from contact_messages', 0);
 select pg_temp.eq('select count(*) from newsletter_subscribers', 0);
 select pg_temp.eq('select count(*) from profiles', 1);
+select pg_temp.affects($$insert into pages (slug, title) values ('essai', '{"fr":"Essai"}')$$, 1);
+select pg_temp.affects($$insert into sections (page, type, content) values ('essai', 'text', '{"title":{"fr":"Un"}}')$$, 1);
+select pg_temp.affects($$update sections set content = '{"title":{"fr":"Deux"}}' where page = 'essai'$$, 1);
+select pg_temp.eq($$select count(*) from content_history where table_name = 'sections' and before -> 'content' -> 'title' ->> 'fr' = 'Un'$$, 1);
+select pg_temp.affects($$update sections set content = jsonb_build_object('n', 0) where page = 'essai'$$, 1);
+do $$ begin for i in 1..30 loop update sections set content = jsonb_build_object('n', i) where page = 'essai'; end loop; end $$;
+select pg_temp.eq($$select count(*) from content_history where table_name = 'sections'$$, 20); -- older versions are dropped
+select pg_temp.denied($$delete from pages where slug = 'contact'$$);
+select pg_temp.denied($$update pages set slug = 'autre' where slug = 'contact'$$);
+select pg_temp.denied('delete from content_history');
+select pg_temp.affects($$delete from pages where slug = 'essai'$$, 1);
+select pg_temp.eq($$select count(*) from sections where page = 'essai'$$, 0);
 reset role;
 
 -- Admin

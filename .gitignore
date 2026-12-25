@@ -9,3 +9,4 @@ supabase/.temp
 supabase/.branches
 # Original photos (70 MB): the site uses the optimised copies in public/images
 /images/
+/i18n-todo/

@@ -1,84 +1,89 @@
 "use client";
 import { ChevronDown, Menu, Search, UserRound, X } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "./providers";
-
-type Item = { href: string; label: string; children?: { href: string; label: string }[] };
-export const NAV: Item[] = [
-  { href: "/", label: "Accueil" },
-  { href: "/a-propos/", label: "À propos", children: [{ href: "/a-propos/", label: "Histoire et serviteurs" }, { href: "/notre-vision/", label: "Notre vision" }] },
-  { href: "/notre-eglise/", label: "Notre église", children: [{ href: "/notre-eglise/", label: "L’Église du QG" }, { href: "/mega-eglise/", label: "La Mega Église" }, { href: "/centres/", label: "Nos centres" }, { href: "/departements/", label: "Départements" }] },
-  { href: "/vie-spirituelle/", label: "Vie spirituelle", children: [{ href: "/vie-spirituelle/", label: "Grandir dans la foi" }, { href: "/sermons/", label: "Sermons et messages" }, { href: "/priere/", label: "Demande de prière" }] },
-  { href: "/programmes/", label: "Programmes" },
-  { href: "/medias/", label: "Médias" },
-  { href: "/blog/", label: "Blog" },
-  { href: "/contact/", label: "Contact" },
-];
+import { LanguageMenu } from "./language";
+import { L, useAuth, useI18n, useNav, useSettings } from "./providers";
 
 export function Header() {
-  const path = usePathname();
+  const path = usePathname().replace(/^\/[a-z]{2}(?=\/)/, "");
   const { user } = useAuth();
+  const { t } = useI18n();
+  const s = useSettings();
+  const nav = useNav().filter((n) => n.location === "header");
+  const top = nav.filter((n) => !n.parent), kids = (slug: string) => nav.filter((n) => n.parent === slug);
   const [open, setOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [state, setState] = useState<"top" | "down" | "up">("top");
+  const dialog = useRef<HTMLDialogElement>(null), bar = useRef<HTMLSpanElement>(null);
   useEffect(() => { if (open) dialog.current?.showModal(); else dialog.current?.close(); }, [open]);
-  const active = (i: Item) => (i.href === "/" ? path === "/" : [i, ...(i.children ?? [])].some((c) => path.startsWith(c.href.slice(0, -1))));
-  const account = user ? { href: "/espace/", label: "Mon espace" } : { href: "/connexion/", label: "Se connecter" };
+  useEffect(() => {
+    let last = scrollY;
+    const on = () => {
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      if (y < 40) setState("top"); else if (Math.abs(y - last) > 8) setState(y > last && y > 500 ? "down" : "up");
+      if (Math.abs(y - last) > 8) last = y;
+    };
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
+  const active = (slug: string, href: string) => (href === "/" ? path === "/" : [href, ...kids(slug).map((k) => k.href)].some((h) => h.length > 1 && path.startsWith(h)));
+  const account = user ? { href: "/espace/", label: t("Mon espace") } : { href: "/connexion/", label: t("Se connecter") };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="wrap flex h-18 items-center gap-4">
-        <Link href="/" className="flex items-center gap-3" aria-label="CMCI Bertoua, accueil">
-          <img src="/logo.webp" alt="" width={48} height={48} className="size-12" />
-          <span className="font-display text-lg font-bold leading-none text-ink">CMCI Bertoua<span className="mt-1 hidden text-xs font-normal text-body sm:block">Église du Quartier Général</span></span>
-        </Link>
-        <nav aria-label="Navigation principale" className="ml-auto hidden xl:block">
+    <header data-state={state} className="site-header sticky top-0 z-40">
+      <div className="wrap flex h-18 items-center gap-3">
+        <L href="/" className="flex items-center gap-3" aria-label={`${s.site_name}, ${t("accueil")}`}>
+          <img src={s.logo_url || "/logo.webp"} alt="" width={48} height={48} className="size-12 rounded-lg bg-white object-contain p-0.5" />
+          <span className="font-display text-lg font-bold leading-none">{s.site_name}<span className="mt-1 hidden text-xs font-normal opacity-80 sm:block">{s.site_tagline}</span></span>
+        </L>
+        <nav aria-label={t("Navigation principale")} className="ms-auto hidden xl:block">
           <ul className="flex items-center">
-            {NAV.slice(1).map((i) => (
-              <li key={i.href} className="group relative">
-                <Link href={i.href} aria-current={active(i) ? "page" : undefined} className="flex h-18 items-center gap-1 border-b-2 border-transparent px-2.5 text-[0.95rem] font-medium text-ink hover:text-blue aria-[current=page]:border-brick aria-[current=page]:text-blue">
-                  {i.label}{i.children && <ChevronDown className="size-4 opacity-60" aria-hidden />}
-                </Link>
-                {i.children && (
-                  <ul className="invisible absolute left-0 top-full w-60 rounded-b-xl border border-line bg-white p-2 opacity-0 shadow-xl shadow-ink/10 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    {i.children.map((c) => <li key={c.href}><Link href={c.href} className="block rounded-lg px-3 py-2.5 text-[0.95rem] text-ink hover:bg-sky hover:text-blue">{c.label}</Link></li>)}
+            {top.filter((i) => i.href !== "/").map((i) => (
+              <li key={i.slug} className="group relative">
+                <L href={i.href} aria-current={active(i.slug, i.href) ? "page" : undefined} className="nav-link flex h-18 items-center gap-1 px-2.5 text-[0.95rem] font-medium">
+                  {String(i.label)}{kids(i.slug).length > 0 && <ChevronDown className="size-4 opacity-60 transition-transform duration-300 group-hover:rotate-180" aria-hidden />}
+                </L>
+                {kids(i.slug).length > 0 && (
+                  <ul className="drop-menu absolute start-0 top-full w-64 rounded-xl border border-line bg-white p-2 shadow-2xl shadow-ink/20">
+                    {kids(i.slug).map((c) => <li key={c.slug}><L href={c.href} className="block rounded-lg px-3 py-2.5 text-[0.95rem] text-ink transition-[background-color,padding] hover:bg-sky hover:ps-5 hover:text-blue">{String(c.label)}</L></li>)}
                   </ul>
                 )}
               </li>
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1 xl:ml-2">
-          <Link href="/recherche/" aria-label="Rechercher" className="grid size-11 place-items-center rounded-lg text-ink hover:bg-sky"><Search className="size-5" /></Link>
-          <Link href={account.href} aria-label={account.label} className="hidden size-11 place-items-center rounded-lg text-ink hover:bg-sky sm:grid"><UserRound className="size-5" /></Link>
-          <Link href="/nous-rejoindre/" className="btn-brick ml-1 hidden sm:inline-flex">Nous rejoindre</Link>
-          <button type="button" onClick={() => setOpen(true)} aria-label="Ouvrir le menu" className="grid size-11 place-items-center rounded-lg text-ink hover:bg-sky xl:hidden"><Menu className="size-6" /></button>
+        <div className="ms-auto flex items-center xl:ms-1">
+          <L href="/recherche/" aria-label={t("Rechercher")} className="nav-icon"><Search className="size-5" /></L>
+          <div className="hidden sm:block"><LanguageMenu /></div>
+          <L href={account.href} aria-label={account.label} title={account.label} className="nav-icon hidden sm:grid"><UserRound className="size-5" /></L>
+          <L href="/nous-rejoindre/" className="btn-brick ms-2 hidden md:inline-flex">{t("Nous rejoindre")}</L>
+          <button type="button" onClick={() => setOpen(true)} aria-label={t("Ouvrir le menu")} className="nav-icon xl:hidden"><Menu className="size-6" /></button>
         </div>
       </div>
+      <span ref={bar} aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-brick rtl:origin-right" />
 
-      <dialog ref={dialog} onClose={() => setOpen(false)} onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} aria-label="Menu" className="m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 xl:hidden">
+      <dialog ref={dialog} onClose={() => setOpen(false)} onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} aria-label={t("Menu")} className="sheet m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 text-body xl:hidden">
         <div className="wrap flex h-18 items-center justify-between border-b border-line">
-          <span className="font-display text-lg font-bold text-ink">Menu</span>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Fermer le menu" className="grid size-11 place-items-center rounded-lg text-ink hover:bg-sky"><X className="size-6" /></button>
+          <span className="font-display text-lg font-bold text-ink">{t("Menu")}</span>
+          <button type="button" onClick={() => setOpen(false)} aria-label={t("Fermer le menu")} className="grid size-11 place-items-center rounded-lg text-ink hover:bg-sky"><X className="size-6" /></button>
         </div>
-        <nav aria-label="Navigation mobile" className="wrap py-4">
+        <nav aria-label={t("Navigation mobile")} className="wrap py-4">
           <ul className="divide-y divide-line">
-            {NAV.map((i) => (
-              <li key={i.href} className="py-1">
-                {!i.children ? <Link href={i.href} className="block py-3 font-display text-xl font-semibold text-ink">{i.label}</Link> : (
-                  <details open={active(i)}>
-                    <summary className="flex list-none items-center justify-between py-3 font-display text-xl font-semibold text-ink">{i.label}<ChevronDown className="size-5" aria-hidden /></summary>
-                    <ul className="pb-3 pl-4">{i.children.map((c) => <li key={c.href}><Link href={c.href} className="block py-2.5 text-lg">{c.label}</Link></li>)}</ul>
+            {top.map((i) => (
+              <li key={i.slug} className="py-1">
+                {!kids(i.slug).length ? <L href={i.href} className="block py-3 font-display text-xl font-semibold text-ink">{String(i.label)}</L> : (
+                  <details open={active(i.slug, i.href)} className="group/m">
+                    <summary className="flex list-none items-center justify-between py-3 font-display text-xl font-semibold text-ink">{String(i.label)}<ChevronDown className="size-5 transition-transform group-open/m:rotate-180" aria-hidden /></summary>
+                    <ul className="pb-3 ps-4">{kids(i.slug).map((c) => <li key={c.slug}><L href={c.href} className="block py-2.5 text-lg">{String(c.label)}</L></li>)}</ul>
                   </details>
                 )}
               </li>
             ))}
           </ul>
-          <div className="mt-6 grid gap-3 pb-8 sm:grid-cols-2">
-            <Link href="/nous-rejoindre/" className="btn-brick">Nous rejoindre</Link>
-            <Link href={account.href} className="btn-line">{account.label}</Link>
-          </div>
+          <div className="my-6 grid gap-3 sm:grid-cols-2"><L href="/nous-rejoindre/" className="btn-brick">{t("Nous rejoindre")}</L><L href={account.href} className="btn-line">{account.label}</L></div>
+          <LanguageMenu inline />
         </nav>
       </dialog>
     </header>

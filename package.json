@@ -1,6 +1,6 @@
 {
   "name": "cmci-bertoua",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "engines": {
     "node": ">=20"
@@ -14,6 +14,7 @@
     "test": "vitest run",
     "images": "node scripts/optimize-images.mjs",
     "seed:generate": "node --experimental-strip-types scripts/generate-seed.ts",
+    "i18n": "node --experimental-strip-types scripts/extract-i18n.ts",
     "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {

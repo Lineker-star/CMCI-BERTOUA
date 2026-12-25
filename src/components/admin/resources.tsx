@@ -1,0 +1,116 @@
+"use client";
+import { Eye, EyeOff, Images, Pencil, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { LANG_CODES, localizeRow, type Lang } from "@/lib/i18n";
+import { matches, slugify } from "@/lib/utils";
+import { SearchBox } from "../filters";
+import { useI18n } from "../providers";
+import { Empty } from "../ui";
+import type { Resource, Row } from "./config";
+import { DENIED, db, errorText, freeSlug, fromForm, invalid, missing, toForm, useRows } from "./db";
+import { Fields, LangTabs, Sortable, iconBtn } from "./fields";
+import { upload } from "./media";
+import { Head, Notice, go, useUnsaved } from "./shell";
+
+export function ResourceList({ r }: { r: Resource }) {
+  const { t, lang } = useI18n();
+  const { rows, setRows, error, setError, load } = useRows<Row>(r.table, ...r.order);
+  const [q, setQ] = useState("");
+  const [msg, setMsg] = useState("");
+  const files = useRef<HTMLInputElement>(null);
+  const sortable = r.fields.some((f) => f.name === "sort_order") && !q;
+  const act = async (query: PromiseLike<{ error: { code?: string; message: string } | null; data?: unknown }>) => { const { error, data } = await query; if (error) setError(errorText(error)); else if (Array.isArray(data) && !data.length) setError(DENIED); else load(); };
+  async function reorder(next: Row[]) {
+    setRows(next.map((x, i) => ({ ...x, sort_order: i + 1 })));
+    const changed = next.map((x, i) => [x, i + 1] as const).filter(([x, n]) => x.sort_order !== n);
+    const done = await Promise.all(changed.map(([x, n]) => db().from(r.table).update({ sort_order: n }).eq("id", x.id)));
+    const bad = done.find((d) => d.error);
+    if (bad) { setError(errorText(bad.error!)); load(); }
+  }
+  async function addPhotos(list: File[]) {
+    const caption = prompt(t("Légende commune à ces photos (modifiable ensuite)"));
+    if (!caption?.trim()) return;
+    const batch = Date.now().toString(36), first = Math.max(0, ...(rows ?? []).map((x) => Number(x.sort_order)));
+    for (const [i, f] of list.entries()) {
+      setMsg(t("Envoi du fichier {i} sur {n}…", { i: i + 1, n: list.length }));
+      try {
+        const image_url = await upload(f, "image", t);
+        const { error } = await db().from("gallery_items").insert({ slug: `${slugify(caption).slice(0, 40) || "photo"}-${batch}-${i + 1}`, image_url, caption: caption.trim(), category: "cultes", sort_order: first + i + 1 });
+        if (error) throw new Error(t(errorText(error)));
+      } catch (e) { setError((e as Error).message); break; }
+    }
+    setMsg(""); load();
+  }
+  const name = (x: Row) => String(localizeRow(x, lang)[r.primary]);
+  const shown = rows?.filter((x) => matches(q, name(x), String(x[r.primary]), r.secondary(x, t, lang)));
+  const gaps = (x: Row) => LANG_CODES.filter((l) => missing(r.fields, toForm(x, r.fields), l) > 0);
+  return (
+    <div>
+      <Head title={t(r.title)}>
+        {r.table === "gallery_items" && <><input ref={files} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} aria-label={t("Ajouter plusieurs photos")} onChange={(e) => { if (e.target.files?.length) addPhotos([...e.target.files]); e.target.value = ""; }} /><button type="button" onClick={() => files.current?.click()} className="btn-line"><Images className="size-5" aria-hidden />{t("Ajouter plusieurs photos")}</button></>}
+        <a href={`#/${r.table}/new`} className="btn-brick"><Plus className="size-5" aria-hidden />{t(r.add)}</a>
+      </Head>
+      <SearchBox value={q} onChange={setQ} placeholder={t("Rechercher")} />
+      <Notice error={error} ok={msg} />
+      {!rows && !error && <p role="status" className="mt-6">{t("Chargement…")}</p>}
+      {shown && !shown.length && <div className="mt-6"><Empty>{t("Rien à afficher.")}</Empty></div>}
+      <div className="mt-6">
+        <Sortable rows={shown ?? []} id={(x) => x.id} onChange={reorder} disabled={!sortable}>
+          {(x, _i, handle) => (
+            <div className={`tile flex items-center gap-3 p-2 sm:pe-3 ${x.is_published === false ? "opacity-65" : ""}`}>
+              {handle}
+              {typeof x.image_url === "string" && x.image_url && <img src={x.image_url.startsWith("/images/") ? x.image_url.replace(".webp", "-sm.webp") : x.image_url} alt="" loading="lazy" className="hidden size-14 shrink-0 rounded-lg object-cover sm:block" />}
+              <a href={`#/${r.table}/${x.id}`} className="min-w-0 flex-1 px-2 py-1.5 hover:text-blue"><span className="block truncate font-medium text-ink">{name(x)}</span><span className="block truncate text-sm">{r.secondary(localizeRow(x, lang), t, lang)}</span></a>
+              {gaps(x).length > 0 && <span className="hidden rounded bg-ember/30 px-2 py-0.5 text-xs font-semibold uppercase text-ink md:block" title={t("Traduction incomplète")}>{gaps(x).join(" ")}</span>}
+              <button type="button" onClick={() => act(db().from(r.table).update({ is_published: !x.is_published }).eq("id", x.id).select("id"))} aria-label={x.is_published ? t("Masquer") : t("Afficher")} title={x.is_published ? t("Masquer") : t("Afficher")} className={iconBtn}>{x.is_published ? <Eye className="size-5" /> : <EyeOff className="size-5" />}</button>
+              <a href={`#/${r.table}/${x.id}`} aria-label={t("Modifier {name}", { name: name(x) })} className={`${iconBtn} text-blue`}><Pencil className="size-5" /></a>
+              <button type="button" onClick={() => { if (confirm(t("Supprimer « {name} » ? Vous pourrez le restaurer depuis l’historique.", { name: name(x) }))) act(db().from(r.table).delete().eq("id", x.id).select("id")); }} aria-label={t("Supprimer {name}", { name: name(x) })} className={`${iconBtn} text-brick hover:bg-brick-soft`}><Trash2 className="size-5" /></button>
+            </div>
+          )}
+        </Sortable>
+      </div>
+    </div>
+  );
+}
+
+export function ResourceEdit({ r, id }: { r: Resource; id: string }) {
+  const { rows, error } = useRows<Row>(r.table, ...r.order), { t } = useI18n();
+  const row = rows?.find((x) => x.id === id);
+  if (error) return <Notice error={error} />;
+  if (!rows) return <p role="status">{t("Chargement…")}</p>;
+  if (id !== "new" && !row) return <Empty>{t("Cet élément n’existe plus.")}</Empty>;
+  return <Editor r={r} row={row} />;
+}
+
+function Editor({ r, row }: { r: Resource; row?: Row }) {
+  const { t, lang: ui } = useI18n();
+  const [lang, setLang] = useState<Lang>("fr");
+  const [v, setV] = useState<Record<string, unknown>>(() => (row ? toForm(row, r.fields) : Object.fromEntries(r.fields.map((f) => [f.name, f.name === "published_on" || f.name === "preached_on" ? new Date().toLocaleDateString("en-CA") : f.fallback]))));
+  const [dirty, setDirty] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  useUnsaved(dirty);
+  async function save() {
+    const bad = invalid(r.fields, v);
+    if (bad) return setError(t("Le champ « {field} » est obligatoire (en français).", { field: t(bad) }));
+    setBusy(true); setError("");
+    const values = fromForm(v, r.fields, row);
+    for (const f of r.fields) if (f.fallback !== undefined && values[f.name] === null) values[f.name] = f.fallback;
+    if (r.table === "programs") values.day_of_week = Number(values.day_of_week);
+    if (!row) values.slug = await freeSlug(r.table, String(values[r.primary]));
+    // .select() makes a refusal by the security rules visible (0 row) instead of silent.
+    const { data, error } = row ? await db().from(r.table).update(values).eq("id", row.id).select("id") : await db().from(r.table).insert(values).select("id");
+    setBusy(false);
+    if (error) return setError(errorText(error));
+    if (!data?.length) return setError(DENIED);
+    if (values.is_featured) await db().from(r.table).update({ is_featured: false }).neq("id", data[0].id).eq("is_featured", true);
+    setDirty(false); go(`/${r.table}`);
+  }
+  return (
+    <div className="max-w-4xl">
+      <Head title={row ? String(localizeRow(row, ui)[r.primary]) : t(r.add)} back={`/${r.table}`} />
+      <div className="mb-5"><LangTabs lang={lang} setLang={setLang} count={(l) => missing(r.fields, v, l)} /></div>
+      <div className="tile p-5 sm:p-8" lang={ui}><Fields fields={r.fields} value={v} lang={lang} onChange={(x) => { setV(x); setDirty(true); }} /></div>
+      <Notice error={error} />
+      <div className="sticky bottom-0 mt-5 flex gap-3 border-t border-line bg-paper py-4"><button type="button" onClick={save} disabled={busy} className="btn-blue">{busy ? t("Enregistrement…") : t("Enregistrer")}</button><a href={`#/${r.table}`} className="btn-line">{t("Annuler")}</a></div>
+    </div>
+  );
+}

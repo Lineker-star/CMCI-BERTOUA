@@ -1,11 +1,18 @@
 // Source of truth for the starting content. It is used twice:
 //  1. scripts/generate-seed.ts turns it into the Supabase seed migration;
 //  2. the site shows it when Supabase is not configured or not reachable.
-import type { Collections } from "./types";
+import { LANG_CODES, isText, type Lang } from "./i18n.ts";
+import { seedNav, seedPages, seedSections } from "./pages.ts";
+import { TRANSLATED, type Collections } from "./types.ts";
+import ar from "../i18n/ar/content.json" with { type: "json" };
+import en from "../i18n/en/content.json" with { type: "json" };
+import es from "../i18n/es/content.json" with { type: "json" };
+import ko from "../i18n/ko/content.json" with { type: "json" };
+import zh from "../i18n/zh/content.json" with { type: "json" };
 import centres from "./centres.json" with { type: "json" };
 import posts from "./posts.json" with { type: "json" };
 
-type Seed<K extends keyof Collections> = Omit<Collections[K], "id" | "is_published">[];
+type Seed<K extends keyof Collections> = Omit<Collections[K], "id" | "is_published" | "translations">[];
 
 const departments: Seed<"departments"> = (
   [
@@ -90,21 +97,49 @@ const site_settings: Seed<"site_settings"> = (
     ["tiktok", "Compte TikTok (lien public)", ""],
     ["live_url", "Lien du direct (vide = chaîne YouTube)", ""],
     ["live_active", "Direct en cours ? (oui / non)", "non"],
+    ["logo_url", "Logo", "/logo.webp"],
+    ["site_name", "Nom du site", "CMCI Bertoua"],
+    ["site_tagline", "Sous-titre du site", "Église du Quartier Général"],
+    ["footer_about", "Présentation en bas de page", "Église du Quartier Général, Province Spirituelle du QG. Pour la conquête des nations pour Jésus, depuis le cœur de Bertoua."],
+    ["color_brand", "Couleur principale", "#0a4fa3"],
+    ["color_accent", "Couleur des boutons", "#a9452a"],
+    ["color_dark", "Couleur sombre", "#081733"],
+    ["animations", "Animations du site (oui / non)", "oui"],
     ["donation_info", "Moyens de versement affichés sur la page Dons", ""],
-    ["stat_nations", "Chiffre : nations CMCI", "155"],
-    ["stat_membres", "Chiffre : membres dans le monde", "6M+"],
-    ["stat_centres", "Chiffre : centres locaux", "40+"],
-    ["stat_localites", "Chiffre : localités couvertes", "100+"],
-    ["stat_rayon", "Chiffre : rayon d’action", "100 km"],
-    ["stat_provinces", "Chiffre : provinces au Cameroun", "22"],
   ] as const
 ).map(([slug, label, value]) => ({ slug, label, value }));
 
 export const seed: { [K in keyof Collections]: Seed<K> } = {
+  pages: seedPages, sections: seedSections, nav_items: seedNav, ui_texts: [],
   centres: centres.map((c) => ({ ...c, phone: null })) as Seed<"centres">,
   departments, programs, events: [], sermons, posts, gallery_items, site_settings,
 };
 
-export function seedRows<K extends keyof Collections>(name: K): Collections[K][] {
-  return seed[name].map((r) => ({ ...r, id: r.slug, is_published: true })) as unknown as Collections[K][];
+const DICT: Record<Exclude<Lang, "fr">, Record<string, string>> = { en, es, ar, zh, ko };
+const OTHERS = LANG_CODES.filter((l) => l !== "fr") as Exclude<Lang, "fr">[];
+const CENTRE = { en: "CMCI $1 Centre", es: "Centro CMCI $1", ar: "مركز CMCI $1", zh: "CMCI $1 中心", ko: "CMCI $1 센터" };
+const translate = (fr: string, l: Exclude<Lang, "fr">) => DICT[l][fr] ?? (/^Centre CMCI /.test(fr) ? fr.replace(/^Centre CMCI (.+)$/, CENTRE[l]) : undefined);
+
+// Localities are kept as written on the spot, except the city that other languages already spell.
+const BERTOUA: Partial<Record<Lang, string>> = { ar: "بيرتوا", zh: "贝尔图阿", ko: "베르투아" };
+const place = (fr: string, l: Exclude<Lang, "fr">) => fr.replace("Bertoua", BERTOUA[l] ?? "Bertoua");
+
+/** Adds the other languages to every {fr: "…"} found inside a value. */
+function expand(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(expand);
+  if (isText(v) && v.fr) return Object.assign({ fr: v.fr }, ...OTHERS.map((l) => (translate(v.fr!, l) ? { [l]: translate(v.fr!, l) } : {})));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, expand(x)]));
+  return v;
 }
+
+/** The starting rows of a table with their translations. */
+export function translatedSeed(name: keyof Collections): Record<string, unknown>[] {
+  const fields = TRANSLATED[name];
+  return seed[name].map((row) => {
+    const r = row as Record<string, unknown>;
+    if (!fields) return expand(r) as Record<string, unknown>;
+    const translations = Object.fromEntries(OTHERS.map((l) => [l, Object.fromEntries(fields.flatMap((f) => { const t = typeof r[f] === "string" && (name === "centres" && f === "locality" ? place(r[f] as string, l) : translate(r[f] as string, l)); return t ? [[f, t]] : []; }))]).filter(([, v]) => Object.keys(v as object).length));
+    return { ...r, translations };
+  });
+}
+export const seedRows = <K extends keyof Collections>(name: K) => translatedSeed(name).map((r) => ({ ...r, id: r.slug, is_published: true })) as unknown as Collections[K][];

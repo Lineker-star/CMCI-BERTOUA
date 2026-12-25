@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { seed, seedRows } from "../src/lib/content";
 import { countdown, nextProgram, toIcs, weekBars } from "../src/lib/schedule";
-import { distanceKm, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
+import { BLOCKS } from "../src/lib/blocks";
+import { LANG_CODES, href, localizeRow, pick, resolve } from "../src/lib/i18n";
+import { RESERVED, seedNav, seedPages, seedSections } from "../src/lib/pages";
+import { dayName, distanceKm, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
 
 const programs = seedRows("programs");
 const at = (local: string) => new Date(`${local}:00+01:00`); // Bertoua time
@@ -66,5 +69,46 @@ describe("content", () => {
       expect(new Set(rows.map((r) => r.slug)).size).toBe(rows.length);
       for (const r of rows) if ("image_url" in r && r.image_url) expect(existsSync(`public${r.image_url}`), r.image_url).toBe(true);
     }
+  });
+});
+
+describe("languages", () => {
+  it("falls back to French, then to any language", () => {
+    expect(pick({ fr: "Prière", ko: "기도" }, "ko")).toBe("기도");
+    expect(pick({ fr: "Prière", ko: "" }, "ko")).toBe("Prière");
+    expect(pick({ en: "Prayer" }, "ar")).toBe("Prayer");
+    expect(pick(null, "en")).toBe("");
+  });
+  it("resolves nested section content and leaves the rest alone", () => {
+    expect(resolve({ image: "/x.webp", items: [{ title: { fr: "Un", en: "One" }, n: 1 }], empty: {} }, "en")).toEqual({ image: "/x.webp", items: [{ title: "One", n: 1 }], empty: {} });
+  });
+  it("localises a row field by field", () => {
+    const row = { title: "Culte", description: "Louange", translations: { en: { title: "Service", description: "" } } };
+    expect(localizeRow(row, "en")).toMatchObject({ title: "Service", description: "Louange" });
+    expect(localizeRow(row, "fr")).toMatchObject({ title: "Culte" });
+  });
+  it("prefixes internal links and refuses unsafe ones", () => {
+    expect([href("/dons/", "zh"), href("/en/dons/", "zh"), href("/admin/", "zh"), href("https://x.org", "zh"), href("tel:+237", "zh")]).toEqual(["/zh/dons/", "/en/dons/", "/admin/", "https://x.org", "tel:+237"]);
+    expect([href("javascript:alert(1)", "fr"), href("//evil.org", "fr"), href("", "fr")]).toEqual(["#", "#", "#"]);
+  });
+  it("names days in every language", () => expect(LANG_CODES.map((l) => dayName(0, l))).toEqual(["Dimanche", "Sunday", "Domingo", "الأحد", "星期日", "일요일"]));
+});
+
+describe("starting pages", () => {
+  const pages = new Set(seedPages.map((p) => p.slug));
+  it("only uses known sections, on existing pages", () => {
+    for (const s of seedSections) { expect(BLOCKS[s.type], s.type).toBeDefined(); expect(pages.has(s.page), s.page).toBe(true); }
+    for (const p of pages) expect(seedSections.some((s) => s.page === p), p).toBe(true);
+  });
+  it("only fills fields the admin can edit", () => {
+    for (const s of seedSections) for (const k of Object.keys(s.content)) expect(BLOCKS[s.type].fields.map((f) => f.name), `${s.type}.${k}`).toContain(k);
+  });
+  it("has menus that lead somewhere", () => {
+    for (const n of seedNav) if (n.href.startsWith("/") && n.href !== "/") expect(pages.has(n.href.split("/")[1]) || RESERVED.includes(n.href.split("/")[1]), n.href).toBe(true);
+  });
+  it("redirects every page address without a language", async () => {
+    const { readFileSync } = await import("node:fs");
+    const listed = readFileSync("public/.htaccess", "utf8").match(/\^\((a-propos[^)]*)\)/)![1].split("|");
+    for (const p of pages) if (p !== "accueil") expect(listed).toContain(p);
   });
 });

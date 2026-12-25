@@ -10,22 +10,29 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Addresses of the previous WordPress site
-RewriteRule ^accueil/?$ / [L,R=301]
-RewriteRule ^about-us/?$ /a-propos/ [L,R=301]
-RewriteRule ^see-all-campaigns/?$ /notre-eglise/ [L,R=301]
-RewriteRule ^star-contributors/?$ /vie-spirituelle/ [L,R=301]
-RewriteRule ^programme/?$ /programmes/ [L,R=301]
-RewriteRule ^(gallery|galerie)/?$ /medias/ [L,R=301]
-RewriteRule ^contact-2/?$ /contact/ [L,R=301]
-RewriteRule ^blog-actualites/?$ /blog/ [L,R=301]
-RewriteRule ^(donor-dashboard|donation-history)/?$ /espace/ [L,R=301]
-RewriteRule ^donation-(confirmation|success|failed|failed-2)/?$ /dons/ [L,R=301]
-RewriteRule ^(leglise-et-son-role-dans-la-transformation-de-la-cite|plan-de-lecture-biblique-2025-lisez-la-bible-en-un-an|visite-historique-du-leader-mondial-au-qg-de-bertoua|de-la-nuit-de-priere-a-la-guerison-un-temoignage|trois-nouveaux-centres-ouverts-dans-la-region-de-lest|la-priere-qui-transforme-les-nations)/?$ /blog/$1/ [L,R=301]
+RewriteRule ^accueil/?$ /fr/ [L,R=301]
+RewriteRule ^about-us/?$ /fr/a-propos/ [L,R=301]
+RewriteRule ^see-all-campaigns/?$ /fr/notre-eglise/ [L,R=301]
+RewriteRule ^star-contributors/?$ /fr/vie-spirituelle/ [L,R=301]
+RewriteRule ^programme/?$ /fr/programmes/ [L,R=301]
+RewriteRule ^(gallery|galerie)/?$ /fr/medias/ [L,R=301]
+RewriteRule ^contact-2/?$ /fr/contact/ [L,R=301]
+RewriteRule ^blog-actualites/?$ /fr/blog/ [L,R=301]
+RewriteRule ^(donor-dashboard|donation-history)/?$ /fr/espace/ [L,R=301]
+RewriteRule ^donation-(confirmation|success|failed|failed-2)/?$ /fr/dons/ [L,R=301]
+RewriteRule ^(leglise-et-son-role-dans-la-transformation-de-la-cite|plan-de-lecture-biblique-2025-lisez-la-bible-en-un-an|visite-historique-du-leader-mondial-au-qg-de-bertoua|de-la-nuit-de-priere-a-la-guerison-un-temoignage|trois-nouveaux-centres-ouverts-dans-la-region-de-lest|la-priere-qui-transforme-les-nations)/?$ /fr/blog/$1/ [L,R=301]
 
-# Articles published since the last build
+# Addresses without a language are French
+RewriteRule ^(a-propos|notre-vision|notre-eglise|mega-eglise|centres|departements|programmes|vie-spirituelle|sermons|medias|blog|contact|nous-rejoindre|priere|dons|confidentialite|recherche|connexion|espace)/?$ /fr/$1/ [L,R=301]
+RewriteRule ^blog/([a-z0-9-]+)/?$ /fr/blog/$1/ [L,R=301]
+
+# Articles and pages published in the admin since the last build
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^blog/([a-z0-9-]+)/?$ /blog/article/?slug=$1 [L,R=302]
+RewriteRule ^(fr|en|es|ar|zh|ko)/blog/([a-z0-9-]+)/?$ /$1/blog/article/?slug=$2 [L,R=302]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(fr|en|es|ar|zh|ko)/([a-z0-9-]+)/?$ /$1/page/?slug=$2 [L,R=302]
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

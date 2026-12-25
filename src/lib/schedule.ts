@@ -1,12 +1,12 @@
+import { fill, type T } from "./i18n";
 import type { Program } from "./types";
 
-export const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const MIN = 60_000, DAY = 1440, WEEK = 7 * DAY;
 const OFFSET = 60; // Cameroon is UTC+1 all year
 
 type Slot = Pick<Program, "day_of_week" | "start_time" | "end_time">;
 export const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-export const hour = (t: string) => `${t.slice(0, 2)}h${t.slice(3, 5)}`;
+export const hour = (t: string) => t.slice(0, 5);
 
 export function durationMinutes(p: Slot) {
   const d = toMinutes(p.end_time) - toMinutes(p.start_time);
@@ -48,10 +48,10 @@ export function weekBars<P extends Slot>(programs: P[]) {
   });
 }
 
-export function countdown(ms: number) {
+export function countdown(ms: number, t: T = fill) {
   const m = Math.max(0, Math.ceil(ms / MIN)), d = Math.floor(m / DAY), h = Math.floor((m % DAY) / 60);
-  if (d) return `${d} j ${h} h`;
-  return h ? `${h} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
+  if (d) return t("{d} j {h} h", { d, h });
+  return h ? t("{h} h {m}", { h, m: String(m % 60).padStart(2, "0") }) : t("{n} min", { n: m });
 }
 
 const icsDate = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");

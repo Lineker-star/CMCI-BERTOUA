@@ -12,18 +12,22 @@ GitHub Actions ──┴─ tests ► migrations ► build ► FTPS upload to Ho
 
 - **Next.js static export.** Every page is ready-made HTML: fast on mobile networks, readable by search engines, and it runs on any Hostinger plan without Node.js.
 - **Content appears twice.** Pages are built with the database content of the moment, then the browser asks Supabase for the current rows. An edit in the admin is visible at once; the nightly rebuild refreshes the HTML that search engines read.
-- **Fallback.** Without a reachable database, pages show the content in `src/lib/content.ts`. Forms then say that sending failed and offer WhatsApp and e-mail.
+- **Six languages.** Each page exists at `/fr/`, `/en/`, `/es/`, `/ar/` (right to left), `/zh/` and `/ko/`. `/` opens the visitor's language. French is the reference: a missing translation shows the French text.
+- **Pages are data.** A page is a list of sections (`sections.type` + `sections.content`). `src/lib/blocks.ts` lists the section types and their fields; the site draws them and the admin builds its forms from the same list. A page or article created in the admin works at once through `/{lang}/page/?slug=` and `/{lang}/blog/article/?slug=`, and gets its own HTML at the next build.
+- **Fallback.** Without a reachable database, pages show the content in `src/lib/content.ts` and `src/lib/pages.ts`. Forms then say that sending failed and offer WhatsApp and e-mail.
 
 ## Folders
 
 | Path | Role |
 | --- | --- |
-| `src/app` | One folder per page |
-| `src/components` | Interface; `admin/config.ts` describes the admin forms |
+| `src/app/[lang]` | Public routes; `[slug]` builds every CMS page |
+| `src/app/admin` | Administration, a single page |
+| `src/components` | Interface; `sections.tsx` draws the page sections, `admin/` holds the CMS |
 | `src/lib` | Data access, schedule logic, starting content |
+| `src/i18n/{lang}` | Translations: `site` and `admin` (interface), `content` (starting content) |
 | `supabase/migrations` | Database schema, security rules, starting content |
 | `tests` | Unit tests, database security tests (`db/`), browser tests (`e2e.mjs`) |
-| `scripts` | Photo optimisation, seed generation, post-build fix |
+| `scripts` | Photo optimisation, translation check, seed generation, post-build step (language chooser, 404) |
 | `public/.htaccess` | HTTPS, redirects from the old WordPress addresses, security headers |
 
 ## Database
@@ -31,6 +35,8 @@ GitHub Actions ──┴─ tests ► migrations ► build ► FTPS upload to Ho
 | Table | Content | Visitor | Member | Editor | Admin |
 | --- | --- | --- | --- | --- | --- |
 | `centres`, `departments`, `programs`, `events`, `sermons`, `posts`, `gallery_items`, `site_settings` | Site content | reads published | reads published | full access | full access |
+| `pages`, `sections`, `nav_items`, `ui_texts` | Pages, their sections, menus, reworded interface texts | reads published | reads published | full access | full access |
+| `content_history` | Every change, with the previous version | none | none | reads, restores | reads, restores |
 | `contact_messages`, `prayer_requests`, `join_requests`, `donations` | What people send | sends | sends, reads own | same as member | full access |
 | `newsletter_subscribers` | E-mail addresses | subscribes | subscribes | subscribes | full access |
 | `profiles` | Accounts and roles | none | own, without the role | own | reads all, sets roles through `set_user_role()` |
@@ -38,6 +44,8 @@ GitHub Actions ──┴─ tests ► migrations ► build ► FTPS upload to Ho
 
 - Every rule is enforced by PostgreSQL, not by the interface. `tests/db/rls.sql` attacks them as each kind of user on every push.
 - Prayer requests and messages are readable by admins only, not by editors.
+- Translations: `pages`, `sections`, `nav_items` and `ui_texts` hold `{"fr": …, "en": …}` objects; the older tables keep French in their columns and the rest in `translations`.
+- Built-in pages can be edited or hidden, not deleted.
 - A trigger limits each public form to 30 entries a minute, all visitors together.
 - `programs.end_time` earlier than `start_time` means the session ends the next day.
 - Donations are pledges confirmed by the office. No payment is taken online.
@@ -45,3 +53,14 @@ GitHub Actions ──┴─ tests ► migrations ► build ► FTPS upload to Ho
 ## Changing the database
 
 Add a file `supabase/migrations/<YYYYMMDDHHMMSS>_name.sql`; never edit one that has been applied. The pipeline applies it before the new site goes online.
+
+## Texts and languages
+
+Write interface texts in French inside `t("…")`, then:
+
+```bash
+npm run i18n            # fails if a language is missing something
+npm run i18n -- todo    # writes the missing texts to i18n-todo/{lang}.json
+```
+
+A new section type needs an entry in `src/lib/blocks.ts` and its drawing in `src/components/sections.tsx`.
