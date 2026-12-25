@@ -33,6 +33,7 @@ function settings(): ?array {
 function save_settings(array $s): bool {
     $saved = 0;
     foreach (store_dirs() as $dir) {
+        @unlink("$dir/.cmci-probe"); // left by a check of 2026-12-25
         $tmp = "$dir/.cmci-mail." . bin2hex(random_bytes(4));
         if (@file_put_contents($tmp, json_encode(['at' => time()] + $s)) === false) continue;
         @chmod($tmp, 0600);
@@ -158,15 +159,6 @@ try {
             [$status] = supabase('rpc/register_mailer', ['p_key_hash' => hash('sha256', $new['key'])], $token);
             if ($status >= 300) fail('database', 500);
             out(200, ['ok' => true]);
-
-        case 'probe': // temporary: do files outlive a publication? Shows no path and no content.
-            $seen = [];
-            foreach (store_dirs() as $dir) {
-                $f = "$dir/.cmci-probe";
-                if (!@is_file($f)) { $new = true; @file_put_contents($f, (string) time()); }
-                $seen[] = ['depth' => substr_count($dir, '/'), 'writable' => @is_writable($dir), 'marker' => (int) @file_get_contents($f), 'old' => @is_file("$dir/cmci-mail.php"), 'now' => @is_file("$dir/.cmci-mail"), 'changed' => (int) @filemtime($dir), 'born' => (int) @filectime($dir)];
-            }
-            out(200, ['time' => time(), 'depth' => substr_count((string) $_SERVER['DOCUMENT_ROOT'], '/'), 'built' => (int) @filemtime(__FILE__), 'dirs' => $seen]);
 
         case 'code':
             if (!$s) fail('config', 503);
