@@ -159,7 +159,7 @@ try {
             if ($status >= 300) fail('database', 500);
             out(200, ['ok' => true]);
 
-        case 'probe': // temporary: where do files survive a publication? No path, no content.
+        case 'probe': // temporary: do files outlive a publication? Shows no path and no content.
             $seen = [];
             foreach (store_dirs() as $dir) {
                 $f = "$dir/.cmci-probe";
