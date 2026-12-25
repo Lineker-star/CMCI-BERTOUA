@@ -33,7 +33,7 @@ RewriteRule ^blog/([a-z0-9-]+)/?$ /fr/blog/$1/ [L,R=301]
 # Articles and pages published in the admin since the last build
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^(fr|en|es|ar|zh|ko)/blog/([a-z0-9-]+)/?$ /$1/blog/article/?slug=$2 [L,R=302]
+RewriteRule ^(fr|en|es|ar|zh|ko)/blog/([a-z0-9-]+)/?$ /api/share.php?lang=$1&slug=$2 [L]
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(fr|en|es|ar|zh|ko)/([a-z0-9-]+)/?$ /$1/page/?slug=$2 [L,R=302]
