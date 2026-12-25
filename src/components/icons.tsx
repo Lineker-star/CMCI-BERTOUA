@@ -1,0 +1,5 @@
+// lucide no longer ships brand logos.
+type P = { className?: string };
+export const YouTube = ({ className = "size-5" }: P) => <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.6A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.6 8.9.6 8.9.6s7 0 8.9-.6a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.3V8.7l5.8 3.3-5.8 3.3Z" /></svg>;
+export const Facebook = ({ className = "size-5" }: P) => <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.6-4.7 1.3 0 2.6.2 2.6.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12Z" /></svg>;
+export const TikTok = ({ className = "size-5" }: P) => <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d="M16.6 0h-4v16.2a3.4 3.4 0 1 1-3.4-3.4c.3 0 .7 0 1 .2V8.900a7.500 7.500 0 1 0 6.400 7.400V8a9.300 9.300 0 0 0 5.400 1.700v-4A5.400 5.400 0 0 1 16.600 0Z" /></svg>;

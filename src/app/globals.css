@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c1c36;
+  --color-body: #40506a;
+  --color-night: #081733;
+  --color-blue: #0a4fa3;
+  --color-blue-deep: #083c7e;
+  --color-sky: #e4f0fb;
+  --color-cyan: #45b4ec;
+  --color-brick: #a9452a;
+  --color-brick-soft: #f8ebe6;
+  --color-ember: #f3a45f;
+  --color-paper: #f5f8fc;
+  --color-line: #d6e0ec;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-title), system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { @apply bg-white text-body antialiased; }
+  h1, h2, h3, h4 { @apply font-display text-ink; text-wrap: balance; }
+  h1, h2 { letter-spacing: -0.025em; }
+  p { text-wrap: pretty; }
+  button, summary, select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .h1 { @apply text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl; }
+  .h2 { @apply text-3xl font-bold leading-tight sm:text-4xl; }
+  .btn, .btn-brick, .btn-blue, .btn-line, .btn-glass { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[0.95rem] font-semibold transition-colors disabled:opacity-60; }
+  .btn-brick { @apply bg-brick text-white hover:bg-[#8d371f]; }
+  .btn-blue { @apply bg-blue text-white hover:bg-blue-deep; }
+  .btn-line { @apply border border-line bg-white text-ink hover:border-blue hover:text-blue; }
+  .btn-glass { @apply border border-white/40 text-white hover:bg-white/15; }
+  .field { @apply min-h-11 w-full rounded-lg border border-[#8b9bb1] bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-[#66758c] focus:border-blue; }
+  .chip { @apply inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-blue; }
+  .chip[aria-pressed="true"] { @apply border-blue bg-blue text-white; }
+  .link { @apply font-semibold text-blue underline decoration-blue/30 underline-offset-4 hover:decoration-blue; }
+  .tile { @apply rounded-2xl border border-line bg-white; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes pulse-dot { 50% { opacity: 0.35; } }
+.live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+.leaflet-container { font: inherit; z-index: 0; }
+.leaflet-popup-content { margin: 14px 16px; }
+.pin { border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 8px rgb(8 23 51 / 0.45); }

@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+supabase/.temp
+supabase/.branches
+# Original photos (70 MB): the site uses the optimised copies in public/images
+/images/

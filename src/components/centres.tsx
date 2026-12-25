@@ -1,0 +1,113 @@
+"use client";
+import "leaflet/dist/leaflet.css";
+import type { LayerGroup, Map as LMap, Marker } from "leaflet";
+import { LocateFixed, Navigation, Phone } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Centre } from "@/lib/types";
+import { CATEGORIES, distanceKm, label, matches } from "@/lib/utils";
+import { Chips, SearchBox, used } from "./filters";
+import { useLive } from "./providers";
+import { Empty } from "./ui";
+
+const COLORS = { main: "#a9452a", local: "#0a4fa3", mission: "#0c1c36" };
+const directions = (c: Centre) => `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+
+export function CentresExplorer({ initial }: { initial: Centre[] }) {
+  const rows = useLive("centres", initial);
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("");
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const [geo, setGeo] = useState("");
+  const [selected, setSelected] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const lib = useRef<{ L: typeof import("leaflet"); map: LMap; layer: LayerGroup } | null>(null);
+  const markers = useRef(new Map<string, Marker>());
+  const [ready, setReady] = useState(false);
+
+  const shown = useMemo(() => {
+    const list = rows.filter((c) => (!type || c.type === type) && matches(q, c.name, c.locality, c.address, c.pastor));
+    return me ? [...list].sort((a, b) => distanceKm(me, a) - distanceKm(me, b)) : list;
+  }, [rows, q, type, me]);
+
+  useEffect(() => {
+    let gone = false;
+    import("leaflet").then(({ default: L }) => {
+      if (gone || !box.current || lib.current) return;
+      const map = L.map(box.current, { scrollWheelZoom: false }).setView([4.5786, 13.6846], 8);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 18 }).addTo(map);
+      L.circle([4.5786, 13.6846], { radius: 100_000, color: "#a9452a", weight: 1.5, dashArray: "6 6", fillOpacity: 0.05, interactive: false }).addTo(map);
+      lib.current = { L, map, layer: L.layerGroup().addTo(map) };
+      setReady(true);
+    });
+    return () => { gone = true; lib.current?.map.remove(); lib.current = null; };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !lib.current) return;
+    const { L, layer } = lib.current;
+    layer.clearLayers();
+    markers.current.clear();
+    for (const c of shown) {
+      const size = c.type === "main" ? 24 : 16;
+      const pop = document.createElement("div"); // text nodes only: names come from the database
+      const name = Object.assign(document.createElement("strong"), { textContent: c.name });
+      const place = Object.assign(document.createElement("div"), { textContent: `${c.locality}, ${c.distance_km} km du QG` });
+      const link = Object.assign(document.createElement("a"), { textContent: "Itinéraire", href: directions(c), target: "_blank", rel: "noopener noreferrer" });
+      pop.append(name, place, link);
+      const mk = L.marker([c.lat, c.lng], { title: c.name, alt: c.name, zIndexOffset: c.type === "main" ? 1000 : 0, icon: L.divIcon({ className: "", iconSize: [size, size], html: `<div class="pin" style="width:${size}px;height:${size}px;background:${COLORS[c.type]}"></div>` }) }).bindPopup(pop).addTo(layer);
+      mk.on("click", () => setSelected(c.slug));
+      markers.current.set(c.slug, mk);
+    }
+    if (me) L.circleMarker([me.lat, me.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#45b4ec", fillOpacity: 1 }).bindTooltip("Vous êtes ici").addTo(layer);
+  }, [shown, ready, me]);
+
+  function focus(c: Centre) {
+    setSelected(c.slug);
+    lib.current?.map.setView([c.lat, c.lng], 13);
+    markers.current.get(c.slug)?.openPopup();
+    if (window.innerWidth < 1024) box.current?.scrollIntoView({ block: "center" });
+  }
+  function locate() {
+    if (!navigator.geolocation) return setGeo("Votre navigateur ne permet pas la localisation.");
+    setGeo("Localisation en cours…");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { setMe({ lat: coords.latitude, lng: coords.longitude }); lib.current?.map.setView([coords.latitude, coords.longitude], 9); setGeo("Centres classés du plus proche au plus éloigné."); },
+      () => setGeo("Position indisponible. Cherchez plutôt votre localité."), { timeout: 10_000 },
+    );
+  }
+
+  return (
+    <div>
+      <div className="mb-6 space-y-4">
+        <div className="flex flex-wrap gap-3">
+          <SearchBox value={q} onChange={setQ} placeholder="Rechercher un centre, une localité, un pasteur" />
+          <button type="button" onClick={locate} className="btn-blue"><LocateFixed className="size-5" aria-hidden />Le plus proche de moi</button>
+        </div>
+        <Chips value={type} onChange={setType} options={used(rows, "type", CATEGORIES.centres)} />
+        <p role="status">{shown.length} {shown.length > 1 ? "centres affichés" : "centre affiché"}. {geo}</p>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <div ref={box} role="region" aria-label="Carte des centres" className="h-[420px] overflow-hidden rounded-2xl border border-line bg-sky lg:sticky lg:top-24 lg:h-[640px]" />
+        <div className="lg:h-[640px] lg:overflow-y-auto lg:pr-1">
+          {!shown.length && <Empty>Aucun centre trouvé. Vérifiez l’orthographe ou élargissez la recherche.</Empty>}
+          <ul className="space-y-3">
+            {shown.map((c) => (
+              <li key={c.slug} className={`tile p-4 ${selected === c.slug ? "border-blue bg-sky" : ""}`}>
+                <button type="button" onClick={() => focus(c)} className="w-full text-left">
+                  <span className="flex items-center gap-2 text-sm"><span className="size-2.5 rounded-full" style={{ background: COLORS[c.type] }} aria-hidden />{label("centres", c.type)}</span>
+                  <span className="mt-1 block font-display text-lg font-semibold leading-snug text-ink">{c.name}</span>
+                  <span className="block">{c.address ?? c.locality}</span>
+                  <span className="block text-sm">{c.pastor}{c.pastor && ", "}{me ? `à ${Math.round(distanceKm(me, c))} km de vous (à vol d’oiseau)` : c.type === "main" ? "siège du QG" : `${c.distance_km} km du QG`}</span>
+                </button>
+                <div className="mt-2 flex flex-wrap gap-x-5">
+                  <a href={directions(c)} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-10 items-center gap-1.5 text-[0.95rem]"><Navigation className="size-4" aria-hidden />Itinéraire</a>
+                  {c.phone && <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="link inline-flex min-h-10 items-center gap-1.5 text-[0.95rem]"><Phone className="size-4" aria-hidden />{c.phone}</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
