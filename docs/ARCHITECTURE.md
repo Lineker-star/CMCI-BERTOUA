@@ -37,6 +37,9 @@ GitHub Actions ──┴─ tests ► migrations ► build ► hostinger branch 
 | `centres`, `departments`, `programs`, `events`, `sermons`, `posts`, `gallery_items`, `site_settings` | Site content | reads published | reads published | full access | full access |
 | `pages`, `sections`, `nav_items`, `ui_texts` | Pages, their sections, menus, reworded interface texts | reads published | reads published | full access | full access |
 | `content_history` | Every change, with the previous version | none | none | reads, restores | reads, restores |
+| `adverts`, `advert_stats` | Pop-ups, cards and bars; views and clicks | reads running ones | reads running ones | full access | full access |
+| `message_replies` | E-mails sent to visitors | none | none | none | reads; written by `api/mail.php` |
+| `mail_settings`, `login_codes`, `trusted_sessions` | Second login step | none | none | none | none, functions only |
 | `contact_messages`, `prayer_requests`, `join_requests`, `donations` | What people send | sends | sends, reads own | same as member | full access |
 | `newsletter_subscribers` | E-mail addresses | subscribes | subscribes | subscribes | full access |
 | `profiles` | Accounts and roles | none | own, without the role | own | reads all, sets roles through `set_user_role()` |
@@ -53,6 +56,17 @@ GitHub Actions ──┴─ tests ► migrations ► build ► hostinger branch 
 ## Changing the database
 
 Add a file `supabase/migrations/<YYYYMMDDHHMMSS>_name.sql`; never edit one that has been applied. The pipeline applies it before the new site goes online.
+
+## E-mail and the second login step
+
+`public/api/mail.php` runs on Hostinger and sends every e-mail through the mailbox set in the admin. The mailbox password and a random key are stored in `cmci-mail.php`, one level **above** `public_html`; the database only knows the key's fingerprint.
+
+1. The password opens a Supabase session, but `is_staff()` and `is_admin()` stay false, so every access rule refuses.
+2. The browser asks `mail.php` for a code. The database creates it only for a caller that holds the key, and stores its hash. The browser never sees it.
+3. `confirm_login_code()` marks that session as trusted for 7 days: five attempts per code, ten minutes, eight codes an hour.
+
+The step is off until an administrator confirms a first code, so a wrong mailbox cannot lock anyone out.
+`public/api/share.php` gives link previews to articles published since the last build.
 
 ## Texts and languages
 

@@ -7,6 +7,7 @@ import { youtubeId } from "@/lib/utils";
 import { useI18n } from "../providers";
 import { missing } from "./db";
 import { Picker } from "./media";
+import { RichEditor } from "./rich";
 
 type Values = Record<string, unknown>;
 export const PageLinks = createContext<[href: string, label: string][]>([]);
@@ -65,7 +66,9 @@ function Control({ f, value, onChange, lang }: { f: Field; value: unknown; onCha
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 flex items-center gap-2 font-medium text-ink">{t(f.label)}{f.required && " *"}{f.tr && <span className="rounded bg-sky px-1.5 text-xs font-semibold uppercase text-blue">{lang}</span>}</label>
-      {f.type === "textarea" || f.type === "rich" ? <textarea {...p} rows={f.type === "rich" ? 12 : 3} value={v} onChange={(e) => set(e.target.value)} />
+      {f.type === "rich" ? <RichEditor key={lang} id={id} value={v} onChange={set} lang={f.tr ? lang : "fr"} />
+        : f.type === "page" ? <PageSelect id={id} value={v} onChange={set} />
+        : f.type === "textarea" ? <textarea {...p} rows={3} value={v} onChange={(e) => set(e.target.value)} />
         : f.type === "select" ? <select {...p} value={v || String(f.fallback ?? "")} onChange={(e) => set(e.target.value)}>{Object.entries(f.options!).map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
         : f.type === "image" || f.type === "file" ? <FileInput kind={f.type} id={id} value={v} onChange={set} />
         : f.type === "link" ? <LinkInput id={id} value={v} onChange={set} />
@@ -75,7 +78,7 @@ function Control({ f, value, onChange, lang }: { f: Field; value: unknown; onCha
             value={f.type === "time" ? v.slice(0, 5) : f.type === "datetime" && v ? localDate(v) : v}
             onChange={(e) => onChange(f.tr ? { ...text, [lang]: e.target.value } : f.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : f.type === "datetime" ? (e.target.value ? new Date(e.target.value).toISOString() : null) : e.target.value)} />}
       {f.tr && lang !== "fr" && text.fr && <p className="mt-1.5 line-clamp-3 text-sm" lang="fr" dir="ltr"><strong className="font-semibold">FR</strong> {text.fr}</p>}
-      {f.type === "rich" && <p className="mt-1.5 text-sm">{t("Laissez une ligne vide entre les paragraphes. « ## » au début d’une ligne crée un intertitre, « - » une liste.")}</p>}
+      {f.type === "rich" && <p className="mt-1.5 text-sm">{t("Laissez une ligne vide entre les paragraphes.")}</p>}
       {f.hint && <p id={`${id}-h`} className="mt-1.5 text-sm">{t(f.hint)}</p>}
     </div>
   );
@@ -93,7 +96,11 @@ function FileInput({ kind, id, value, onChange }: { kind: "image" | "file"; id: 
     </div>
   );
 }
-function LinkInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+function PageSelect({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  const pages = useContext(PageLinks), { t } = useI18n();
+  return <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)}><option value="">{t("Toutes les pages")}</option>{pages.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select>;
+}
+export function LinkInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   const pages = useContext(PageLinks), { t } = useI18n();
   const known = pages.some(([h]) => h === value);
   return (

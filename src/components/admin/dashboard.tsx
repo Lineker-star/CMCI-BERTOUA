@@ -1,5 +1,5 @@
 "use client";
-import { CalendarPlus, FilePlus2, Images, Mic, Settings2 } from "lucide-react";
+import { CalendarPlus, FilePlus2, Images, Megaphone, Mic, Settings2, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BLOCKS, type Field } from "@/lib/blocks";
 import { LANGS, LANG_CODES, type Lang } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import { count, db, missing, toForm, useRows } from "./db";
 import { ACTIONS, describe, type Change } from "./history";
 import { NAV_FIELDS } from "./menus";
 import { PAGE_FIELDS } from "./pages";
+import type { Access } from "./security";
 import { Notice } from "./shell";
 
 type Total = { all: number; left: Record<Lang, number> };
@@ -30,7 +31,7 @@ async function translations(): Promise<Total> {
   return total;
 }
 
-export function Dashboard({ me }: { me: Profile }) {
+export function Dashboard({ me, access }: { me: Profile; access: Access }) {
   const { t, lang } = useI18n(), admin = me.role === "admin";
   const [n, setN] = useState<Record<string, number>>({}), [tr, setTr] = useState<Total | null>(null);
   const history = useRows<Change>("content_history", "id", false, 6);
@@ -40,12 +41,13 @@ export function Dashboard({ me }: { me: Profile }) {
     for (const r of RESOURCES) total(r.table);
     total("pages"); translations().then(setTr);
   }, [admin]);
-  const quick = [["/posts/new", t("Nouvel article"), FilePlus2], ["/sermons/new", t("Nouveau sermon"), Mic], ["/events/new", t("Nouvel événement"), CalendarPlus], ["/gallery_items", t("Ajouter plusieurs photos"), Images], ["/settings", t("Lancer le direct"), Settings2]] as const;
+  const quick = [["/posts/new", t("Nouvel article"), FilePlus2], ["/sermons/new", t("Nouveau sermon"), Mic], ["/events/new", t("Nouvel événement"), CalendarPlus], ["/adverts/new", t("Nouvelle publicité"), Megaphone], ["/gallery_items", t("Ajouter plusieurs photos"), Images], ["/settings", t("Lancer le direct"), Settings2]] as const;
   return (
     <div>
       <h1 className="text-3xl font-bold sm:text-4xl">{t("Bonjour")} {me.full_name}</h1>
       <div className="my-6 flex flex-wrap gap-3">{quick.map(([h, l, Icon]) => <a key={h} href={`#${h}`} className="btn-line"><Icon className="size-4 text-brick" aria-hidden />{l}</a>)}</div>
       <Notice error={history.error} />
+      {admin && !access.login_code && <a href="#/security" className="lift mb-8 flex items-center gap-4 rounded-2xl border border-brick/40 bg-brick-soft p-5 text-ink"><ShieldAlert className="size-7 shrink-0 text-brick" aria-hidden /><span><strong className="block font-display text-lg">{t("Protégez l’administration et activez les réponses par e-mail")}</strong>{t("Connectez une messagerie : quelques minutes suffisent.")}</span></a>}
       {admin && <section className="mb-8"><h2 className="mb-3 text-xl font-semibold">{t("À traiter")}</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{INBOXES.map((i) => <li key={i.table}><a href={`#/${i.table}`} className={`lift block h-full rounded-2xl p-5 ${n[i.table] && i.status ? "bg-brick text-white" : "tile"}`}><span className={`block font-display text-4xl font-bold ${n[i.table] && i.status ? "" : "text-ink"}`}>{n[i.table] ?? "…"}</span><span className="font-medium">{t(i.title)}</span></a></li>)}</ul></section>}
       <div className="grid items-start gap-6 xl:grid-cols-2">

@@ -32,6 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: PHP files are valid
+        run: for f in public/api/*.php; do php -l "$f"; done
       - name: Every text exists in the six languages
         run: npm run i18n
 

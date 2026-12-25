@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { m } from "@/lib/i18n";
+import { mailer } from "@/lib/mailer";
 import { L, useAuth, useI18n, useLive, useRaw, useSettings } from "./providers";
 
 export type Field = {
@@ -53,7 +54,7 @@ export function PublicForm({ table, fields, submit, success, defaults }: { table
       row[f.name] = f.type === "checkbox" ? form.has(f.name) : f.type === "number" ? Number(v) : v || null;
     }
     const { error } = await supabase.from(table).insert(row);
-    if (error) console.error(error.message);
+    if (error) console.error(error.message); else mailer("notice");
     setState(error ? "error" : "done");
   }
 

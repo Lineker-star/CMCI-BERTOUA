@@ -102,6 +102,85 @@ select set_user_role('00000000-0000-0000-0000-000000000001', 'editor');
 select pg_temp.eq('select count(*) from profiles where role = ''editor''', 2);
 reset role;
 
+-- Scheduled articles and adverts
+insert into adverts (slug, title, starts_at, ends_at, is_published) values ('en-cours', 'A', now() - interval '1 day', now() + interval '1 day', true), ('a-venir', 'B', now() + interval '1 day', null, true), ('finie', 'C', null, now() - interval '1 day', true), ('cachee', 'D', null, null, false);
+update posts set publish_at = now() + interval '1 day' where slug = 'leglise-et-son-role-dans-la-transformation-de-la-cite';
+select set_config('request.uid', '', false);
+set role anon;
+select pg_temp.eq('select count(*) from adverts', 1);
+select pg_temp.eq('select count(*) from posts', 4);
+select track_advert(id, false), track_advert(id, true) from adverts;
+select pg_temp.denied('select * from advert_stats');
+select pg_temp.denied($$insert into adverts (slug, title) values ('x', 'x')$$);
+select pg_temp.denied('select * from mail_settings');
+select pg_temp.denied('select * from login_codes');
+select pg_temp.denied('select * from trusted_sessions');
+select pg_temp.denied('select * from message_replies');
+select pg_temp.denied($$select claim_notice('devine')$$);
+select pg_temp.denied($$select create_login_code('devine')$$);
+reset role;
+select pg_temp.eq('select views + clicks from advert_stats', 2);
+
+-- Login codes: nothing changes until an administrator confirms a first code
+select set_config('request.uid', '00000000-0000-0000-0000-000000000003', false), set_config('request.session', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+select pg_temp.eq('select count(*) from adverts', 4);
+select pg_temp.denied('select * from mail_settings');
+select pg_temp.denied($$select mailer_key_ok('cle')$$);
+select pg_temp.denied($$insert into trusted_sessions values ('00000000-0000-0000-0000-0000000000a1', auth.uid())$$);
+select register_mailer(encode(sha256('cle'), 'hex'));
+select pg_temp.denied($$select create_login_code('autre')$$);
+create temp table c as select create_login_code('cle') ->> 'code' as code;
+do $$ begin begin perform create_login_code('cle'); exception when program_limit_exceeded then return; end; raise exception 'a second code came too fast'; end $$;
+do $$ begin if (select code from c) !~ '^[0-9]{6}$' then raise exception 'bad code'; end if; end $$;
+select pg_temp.eq($$select confirm_login_code('abcdef')::int$$, 0);
+select pg_temp.eq($$select (admin_access() ->> 'login_code')::boolean::int$$, 0);
+select pg_temp.eq('select confirm_login_code(code)::int from c', 1);
+select pg_temp.eq('select confirm_login_code(code)::int from c', 0); -- used once
+select pg_temp.eq('select count(*) from profiles', 3);
+-- The same account in another session, with the password only
+select set_config('request.session', '00000000-0000-0000-0000-0000000000a2', false);
+select pg_temp.eq($$select (admin_access() ->> 'ok')::boolean::int$$, 0);
+select pg_temp.eq('select count(*) from profiles', 1);
+select pg_temp.eq('select count(*) from contact_messages', 0);
+select pg_temp.affects($$update posts set title = 'x'$$, 0);
+select pg_temp.denied($$insert into storage.objects (bucket_id, name) values ('media', 'x')$$);
+select pg_temp.denied($$select set_user_role('00000000-0000-0000-0000-000000000001', 'admin')$$);
+select pg_temp.denied($$select register_mailer(encode(sha256('pirate'), 'hex'))$$);
+select pg_temp.eq('select confirm_login_code(code)::int from c', 0); -- a code only opens the session that asked for it
+reset role;
+update login_codes set created_at = now() - interval '2 minutes';
+set role authenticated;
+update c set code = create_login_code('cle') ->> 'code';
+do $$ begin for i in 1..5 loop perform confirm_login_code('mauvais'); end loop; end $$;
+select pg_temp.eq('select confirm_login_code(code)::int from c', 0); -- too many attempts
+reset role;
+-- A member gets no code
+update login_codes set created_at = now() - interval '2 minutes';
+update profiles set role = 'member' where email = 'member@test';
+select set_config('request.uid', '00000000-0000-0000-0000-000000000001', false);
+set role authenticated;
+select pg_temp.denied($$select create_login_code('cle')$$);
+reset role;
+
+-- Replies and notices, by the administrator with a confirmed session
+select set_config('request.uid', '00000000-0000-0000-0000-000000000003', false), set_config('request.session', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+create temp table r as select prepare_reply('cle', 'contact_messages', (select id from contact_messages limit 1), 'Bonjour', 'Merci') as v;
+select pg_temp.eq($$select (v ->> 'to' = 'a@b.cm')::int from r$$, 1);
+select finish_reply('cle', (v ->> 'id')::uuid, true) from r;
+select pg_temp.eq($$select count(*) from message_replies where status = 'envoye'$$, 1);
+select pg_temp.eq($$select count(*) from contact_messages where status = 'traite'$$, 1);
+select pg_temp.denied($$select prepare_reply('autre', 'contact_messages', (select id from contact_messages limit 1), 'x', 'x')$$);
+select pg_temp.affects('delete from contact_messages', 1);
+select pg_temp.eq('select count(*) from message_replies', 0);
+reset role;
+update mail_settings set last_notice = now() - interval '1 hour';
+set role anon;
+select pg_temp.eq($$select (claim_notice('cle') -> 'counts' ->> 'prayer_requests')::bigint$$, 1);
+select pg_temp.eq($$select (claim_notice('cle') is null)::int$$, 1);
+reset role;
+
 -- Flood protection: the 30th insert in a minute passes, the next one does not
 insert into prayer_requests (subject, message) select 'x', 'xx' from generate_series(1, 29);
 do $$ begin

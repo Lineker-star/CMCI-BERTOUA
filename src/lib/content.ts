@@ -112,7 +112,7 @@ const site_settings: Seed<"site_settings"> = (
 export const seed: { [K in keyof Collections]: Seed<K> } = {
   pages: seedPages, sections: seedSections, nav_items: seedNav, ui_texts: [],
   centres: centres.map((c) => ({ ...c, phone: null })) as Seed<"centres">,
-  departments, programs, events: [], sermons, posts, gallery_items, site_settings,
+  departments, programs, events: [], sermons, posts, gallery_items, site_settings, adverts: [],
 };
 
 const DICT: Record<Exclude<Lang, "fr">, Record<string, string>> = { en, es, ar, zh, ko };

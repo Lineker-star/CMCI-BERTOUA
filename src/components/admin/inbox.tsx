@@ -8,12 +8,14 @@ import { Empty } from "../ui";
 import type { Inbox, Row } from "./config";
 import { db, errorText, useRows, type DbError } from "./db";
 import { iconBtn } from "./fields";
+import { ReplyBox, type Sent } from "./reply";
 import { Head, Notice } from "./shell";
 
 const STORED = new Set(["recipient", "interest", "purpose"]); // chosen from a list, kept in French
 export function InboxView({ box }: { box: Inbox }) {
   const { t, lang } = useI18n();
   const { rows, error, setError, load } = useRows<Row>(box.table, "created_at", false);
+  const replies = useRows<Sent>("message_replies", "created_at", true);
   const [status, setStatus] = useState(""), [q, setQ] = useState("");
   const shown = rows?.filter((r) => (!status || r.status === status) && matches(q, box.heading(r, t, lang), ...box.columns.map(([k]) => String(r[k] ?? "")), String(r.full_name ?? "")));
   const act = async (query: PromiseLike<{ error: DbError | null }>) => { const { error } = await query; if (error) setError(errorText(error)); else load(); };
@@ -37,6 +39,7 @@ export function InboxView({ box }: { box: Inbox }) {
               </div>
             </div>
             <dl className="mt-3 space-y-1.5">{box.columns.filter(([k]) => r[k]).map(([k, l]) => <div key={k} className="sm:flex sm:gap-3"><dt className="shrink-0 text-sm sm:w-40 sm:pt-0.5">{t(l)}</dt><dd className="whitespace-pre-line break-words text-ink">{show(k, r[k])}</dd></div>)}</dl>
+            {box.status && <ReplyBox table={box.table} row={r} sent={(replies.rows ?? []).filter((x) => x.row_id === r.id && x.table_name === box.table)} onSent={() => { replies.load(); load(); }} />}
           </li>
         ))}
       </ul>

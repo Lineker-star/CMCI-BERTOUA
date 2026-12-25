@@ -4,7 +4,7 @@ import { countdown, nextProgram, toIcs, weekBars } from "../src/lib/schedule";
 import { BLOCKS } from "../src/lib/blocks";
 import { LANG_CODES, href, localizeRow, pick, resolve } from "../src/lib/i18n";
 import { RESERVED, seedNav, seedPages, seedSections } from "../src/lib/pages";
-import { dayName, distanceKm, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
+import { dayName, distanceKm, plain, readingTime, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
 
 const programs = seedRows("programs");
 const at = (local: string) => new Date(`${local}:00+01:00`); // Bertoua time
@@ -111,4 +111,9 @@ describe("starting pages", () => {
     const listed = readFileSync("public/.htaccess", "utf8").match(/\^\((a-propos[^)]*)\)/)![1].split("|");
     for (const p of pages) if (p !== "accueil") expect(listed).toContain(p);
   });
+});
+
+describe("articles", () => {
+  it("removes the marks for summaries and previews", () => expect(plain("## Titre\n\nUn **mot** [ici](/dons/)\n\n- a\n- b\n\n@[video](dQw4w9WgXcQ)\n\n[[Venir]](/contact/)")).toBe("Titre Un mot ici a b Venir"));
+  it("estimates the reading time, also without spaces between words", () => { expect(readingTime("mot ".repeat(600))).toBe(3); expect(readingTime("祷".repeat(1500))).toBe(3); expect(readingTime("")).toBe(1); });
 });

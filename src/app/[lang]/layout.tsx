@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Adverts } from "@/components/adverts";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { SiteProviders } from "@/components/providers";
@@ -35,6 +36,7 @@ export default async function RootLayout({ params, children }: Props & { childre
   return (
     <html lang={lang} dir={LANGS[lang].dir} className={fonts} style={themeVars(s)} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        <link rel="alternate" type="application/rss+xml" title="CMCI Bertoua" href={`/${lang}/feed.xml`} />
         {/* Before the first paint: motion is only prepared when it can really run. */}
         {s.animations?.trim().toLowerCase() !== "non" && <script dangerouslySetInnerHTML={{ __html: `if("IntersectionObserver"in window&&matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.dataset.anim=""` }} />}
         <a href="#contenu" className="sr-only z-50 bg-white px-4 py-3 font-semibold text-blue focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{t("Aller au contenu")}</a>
@@ -42,6 +44,7 @@ export default async function RootLayout({ params, children }: Props & { childre
           <Header />
           <main id="contenu" className="overflow-x-clip">{children}</main>
           <Footer />
+          <Adverts />
         </SiteProviders>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, "\\u003c") }} />
       </body>

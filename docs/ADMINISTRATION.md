@@ -7,6 +7,10 @@ Adresse : `/admin/`. Il faut un compte avec le rôle **éditeur** (contenu du si
 | Changer un titre, un texte ou une photo d’une page | **Pages du site** > la page > cliquer sur la section dans la liste ou dans l’aperçu |
 | Ajouter, déplacer, copier, masquer ou supprimer une section | **Pages du site** > la page |
 | Créer une page | **Pages du site**, puis l’ajouter dans **Menus** |
+| Écrire un article, le programmer, le partager sur Facebook, WhatsApp, X… | **Articles** (l’icône de partage est sur chaque ligne) |
+| Annoncer un événement : fenêtre, carte ou bandeau | **Publicités** |
+| Répondre à un message avec l’en-tête de l’église | **Demandes reçues** > **Répondre par e-mail** |
+| Connecter la messagerie, activer les codes de connexion | **E-mails et sécurité** |
 | Changer le menu ou les liens du bas de page | **Menus** |
 | Envoyer ou retrouver des photos | **Médiathèque** |
 | Reformuler un bouton, un message, un libellé de formulaire | **Textes de l’interface** |
@@ -15,6 +19,16 @@ Adresse : `/admin/`. Il faut un compte avec le rôle **éditeur** (contenu du si
 | Traiter messages, prières, nouveaux venus, promesses de dons, abonnés | Rubrique **Demandes reçues** (export CSV possible) |
 | Revenir à une version précédente | **Historique** |
 | Donner ou retirer un rôle | **Comptes et rôles** |
+
+## Codes de connexion et messagerie
+
+Dans **E-mails et sécurité** : choisissez Gmail ou Hostinger, entrez l’adresse et son mot de passe, puis confirmez un premier code. À partir de là, toute l’équipe reçoit un code à chaque nouvelle connexion ; un appareil reste reconnu 7 jours.
+
+Les réponses des visiteurs à vos e-mails arrivent dans la messagerie, pas dans l’administration.
+
+## Publicités
+
+« Partir d’un événement ou d’un programme » remplit le titre, le texte, la photo et la date de fin. L’aperçu montre le résultat. Chaque publicité compte ses vues et ses clics. Une seule fenêtre s’affiche à la fois.
 
 ## Les langues
 

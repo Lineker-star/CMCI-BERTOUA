@@ -14,7 +14,8 @@ import { Carousel, CountUp, Reveal } from "./motion";
 import { L, useI18n, useLive, useRaw, useSettings } from "./providers";
 import { WeekClock } from "./schedule";
 import { FeaturedSermon, SermonCarousel, SermonLibrary } from "./sermons";
-import { Empty, Photo, RichText } from "./ui";
+import { RichText } from "./rich-text";
+import { Empty, Photo } from "./ui";
 
 type Item = Record<string, string>;
 type C = Record<string, string> & { items?: Item[]; show_next?: boolean };

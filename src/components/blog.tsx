@@ -1,14 +1,16 @@
 "use client";
-import { Check, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { localizeRow } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/site";
 import type { Post } from "@/lib/types";
-import { comma, CATEGORIES, formatDate, label, matches } from "@/lib/utils";
+import { comma, CATEGORIES, formatDate, label, matches, readingTime } from "@/lib/utils";
 import { Chips, SearchBox, used } from "./filters";
 import { Carousel, Reveal } from "./motion";
 import { L, useI18n, useLive } from "./providers";
-import { Empty, Photo, RichText } from "./ui";
+import { RichText } from "./rich-text";
+import { ShareButtons } from "./share";
+import { Empty, Photo } from "./ui";
 
 // A plain link: articles published since the last build have no pre-rendered page yet.
 export function PostCard({ post }: { post: Post }) {
@@ -33,7 +35,7 @@ export function BlogList() {
   const rows = useLive("posts"), { t } = useI18n();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
-  const shown = rows.filter((p) => (!cat || p.category === cat) && matches(q, p.title, p.excerpt, p.body));
+  const shown = rows.filter((p) => (!cat || p.category === cat) && matches(q, p.title, p.excerpt, p.author, p.body));
   return (
     <>
       <div className="mb-8 space-y-4">
@@ -49,25 +51,20 @@ export function BlogList() {
 export function Article({ post: raw, more: others }: { post: Post; more: Post[] }) {
   const { t, to, lang } = useI18n();
   const post = useMemo(() => localizeRow(raw, lang), [raw, lang]), more = useMemo(() => others.map((p) => localizeRow(p, lang)), [others, lang]);
-  const [copied, setCopied] = useState(false);
-  async function share() {
-    const url = `${location.origin}${to(`/blog/${post.slug}/`)}`;
-    if (navigator.share) return void navigator.share({ title: post.title, url }).catch(() => {});
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-  }
+  const url = `${SITE_URL}${to(`/blog/${post.slug}/`)}`;
   return (
     <>
       <article className="wrap max-w-3xl py-12 sm:py-16">
         <L href="/blog/" className="link">{t("Tous les articles")}</L>
         <h1 className="mt-6 text-4xl font-bold leading-[1.1] sm:text-5xl">{post.title}</h1>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <p><span className="font-medium text-brick">{t(label("posts", post.category))}</span>{comma(lang)}{formatDate(post.published_on, lang)}</p>
-          <button type="button" onClick={share} className="btn-line">{copied ? <Check className="size-4" aria-hidden /> : <Share2 className="size-4" aria-hidden />}{copied ? t("Lien copié") : t("Partager")}</button>
+          <p>{post.author && <>{post.author}<br /></>}<span className="font-medium text-brick">{t(label("posts", post.category))}</span>{comma(lang)}{formatDate(post.published_on, lang)}{comma(lang)}{t("{n} min de lecture", { n: readingTime(post.body) })}</p>
+          <ShareButtons url={url} title={post.title} />
         </div>
         {post.image_url && <Photo src={post.image_url} alt="" priority className="mt-8 aspect-[3/2] w-full rounded-2xl object-[center_25%]" />}
         {post.excerpt && <p className="mt-8 font-display text-xl font-medium leading-relaxed text-ink">{post.excerpt}</p>}
         <div className="mt-6"><RichText text={post.body} /></div>
+        <div className="mt-12 border-t border-line pt-6"><p className="mb-3 font-display text-lg font-semibold text-ink">{t("Partagez cet article")}</p><ShareButtons url={url} title={post.title} text={post.excerpt ? `${post.title}\n\n${post.excerpt}` : post.title} /></div>
       </article>
       {more.length > 0 && (
         <section className="bg-paper py-16">

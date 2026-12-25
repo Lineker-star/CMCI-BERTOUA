@@ -3,6 +3,7 @@ import { Article } from "@/components/blog";
 import { getCollection, trim } from "@/lib/data";
 import { localizeRow, type Lang } from "@/lib/i18n";
 import { SITE_URL, page } from "@/lib/site";
+import { plain } from "@/lib/utils";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 export const dynamicParams = false;
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   const raw = (await getCollection("posts")).find((x) => x.slug === slug);
   if (!raw) return {};
   const p = localizeRow(raw, lang);
-  return page(lang, p.title, p.excerpt ?? p.body.slice(0, 155), `/blog/${slug}/`, p.image_url ?? undefined);
+  return page(lang, p.title, p.excerpt ?? plain(p.body).slice(0, 155), `/blog/${slug}/`, p.image_url ?? undefined);
 }
 export default async function PostPage({ params }: Props) {
   const { slug, lang } = (await params) as { slug: string; lang: Lang };

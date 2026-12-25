@@ -156,3 +156,11 @@ body:has(.hero-top) .site-header[data-state="top"]:not(:has(dialog[open])) { col
 /* Admin preview: click a section to edit it. */
 .preview { position: relative; cursor: pointer; }
 .preview:hover::after { content: ""; position: absolute; inset: 0; z-index: 30; box-shadow: inset 0 0 0 4px var(--color-cyan); pointer-events: none; }
+
+/* ───────── Adverts ───────── */
+html[data-anim] .ad-rise { animation: ad-rise 0.7s var(--ease-soft) both; }
+html[data-anim] .ad-pop[open] { animation: ad-pop 0.55s var(--ease-soft) both; }
+html[data-anim] .ad-pop[open]::backdrop { animation: ad-fade 0.4s both; }
+@keyframes ad-rise { from { opacity: 0; transform: translateY(40px); } }
+@keyframes ad-pop { from { opacity: 0; transform: translateY(28px) scale(0.94); } }
+@keyframes ad-fade { from { opacity: 0; } }

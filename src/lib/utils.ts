@@ -14,6 +14,9 @@ export const dayName = (d: number, lang: Lang = "fr") => { const s = formatDate(
 export const slugify = (s: string) => norm(s).replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 /** Accepts a YouTube link or a bare ID. */
 export const youtubeId = (s: string) => s.trim().match(/^[\w-]{11}$/)?.[0] ?? s.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/)?.[1] ?? null;
+/** The words of an article without its marks. */
+export const plain = (s: string) => s.replace(/^@\[video\].*$/gm, "").replace(/!?\[+([^\]]*)\]+\([^)]*\)/g, "$1").replace(/^(#+|>|-|\d+[.)]) /gm, "").replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+export const readingTime = (s: string) => { const t = plain(s); return Math.max(1, Math.round(t.split(" ").length / 200 + (t.match(/[\u4e00-\u9fff\uac00-\ud7af]/g)?.length ?? 0) / 500)); };
 export const duration = (min: number, t: T = fill) => (min < 60 ? t("{n} min", { n: min }) : t("{h} h {m}", { h: Math.floor(min / 60), m: String(min % 60).padStart(2, "0") }));
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const r = Math.PI / 180, x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;

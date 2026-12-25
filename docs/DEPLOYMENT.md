@@ -40,7 +40,7 @@ Then **Actions > Pipeline > Run workflow**.
 **Migrations run by hand.** The first time only, put the numbers of the files you already ran in the "Migrations already run by hand" box, otherwise the pipeline tries to create the same tables again and stops:
 
 ```
-20261225000001 20261225000002 20261226000001 20261226000002
+20261225000001 20261225000002 20261226000001 20261226000002 20261227000001
 ```
 
 ## 4. First administrator
@@ -52,6 +52,12 @@ update public.profiles set role = 'admin' where email = 'YOUR-EMAIL';
 ```
 
 Other roles are then given from `/admin/`. What the administration can do: [ADMINISTRATION.md](ADMINISTRATION.md).
+
+**Codes no longer arrive?** (mailbox closed, password changed) Run this in the SQL Editor, log in, then connect the mailbox again and confirm a code:
+
+```sql
+update public.mail_settings set login_code = false;
+```
 
 ## 5. Going back
 

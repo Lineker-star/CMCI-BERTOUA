@@ -5,7 +5,7 @@ import type { CollectionName } from "./types";
 
 export type Field = {
   name: string; label: string;
-  type?: "text" | "textarea" | "rich" | "image" | "file" | "link" | "select" | "bool" | "number" | "date" | "time" | "datetime" | "youtube" | "color" | "items";
+  type?: "text" | "textarea" | "rich" | "image" | "file" | "link" | "select" | "bool" | "number" | "date" | "time" | "datetime" | "youtube" | "color" | "items" | "page";
   /** Written in each language. */
   tr?: boolean;
   required?: boolean; hint?: string; options?: Record<string, string>; fields?: Field[]; fallback?: string | number | boolean; step?: string;

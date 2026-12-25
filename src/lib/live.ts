@@ -4,7 +4,7 @@ import type { CollectionName, Collections } from "./types";
 const ORDER: Record<CollectionName, [column: string, ascending: boolean]> = {
   centres: ["distance_km", true], departments: ["sort_order", true], programs: ["day_of_week", true], events: ["starts_at", true],
   sermons: ["preached_on", false], posts: ["published_on", false], gallery_items: ["sort_order", true], site_settings: ["label", true],
-  pages: ["sort_order", true], sections: ["sort_order", true], nav_items: ["sort_order", true], ui_texts: ["slug", true],
+  pages: ["sort_order", true], sections: ["sort_order", true], nav_items: ["sort_order", true], ui_texts: ["slug", true], adverts: ["sort_order", true],
 };
 
 /** Published rows from Supabase, or null when it cannot answer. */
