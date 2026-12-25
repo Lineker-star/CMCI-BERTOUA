@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seed, seedRows } from "../src/lib/content";
 import { countdown, nextProgram, toIcs, weekBars } from "../src/lib/schedule";
 import { BLOCKS } from "../src/lib/blocks";
-import { LANG_CODES, href, localizeRow, pick, resolve } from "../src/lib/i18n";
+import { LANG_CODES, href, localizeRow, pick, resolve, trim } from "../src/lib/i18n";
 import { RESERVED, seedNav, seedPages, seedSections } from "../src/lib/pages";
 import { dayName, distanceKm, plain, readingTime, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
 
@@ -81,6 +81,12 @@ describe("languages", () => {
   });
   it("resolves nested section content and leaves the rest alone", () => {
     expect(resolve({ image: "/x.webp", items: [{ title: { fr: "Un", en: "One" }, n: 1 }], empty: {} }, "en")).toEqual({ image: "/x.webp", items: [{ title: "One", n: 1 }], empty: {} });
+  });
+  it("keeps a displayable text when it is written in another language only, or empty", () => {
+    const content = { title: { fr: "Un", en: "One", es: "Uno" }, button: { en: "Go" }, button2: { en: "" } };
+    expect(resolve(trim(content, "ar"), "ar")).toEqual({ title: "Un", button: "Go", button2: "" });
+    expect(trim({ translations: { en: { title: "One" }, es: { title: "Uno" } } }, "es")).toEqual({ translations: { es: { title: "Uno" } } });
+    expect(trim({ translations: { en: { title: "One" } } }, "ar")).toEqual({ translations: {} });
   });
   it("localises a row field by field", () => {
     const row = { title: "Culte", description: "Louange", translations: { en: { title: "Service", description: "" } } };

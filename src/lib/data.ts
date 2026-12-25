@@ -1,10 +1,11 @@
 // Build time only: importing this in a client component would ship all the content to the browser.
 import { BLOCKS } from "./blocks";
 import { seedRows } from "./content";
-import type { Lang } from "./i18n";
+import { trim, type Lang } from "./i18n";
 import { fetchCached } from "./live";
 import type { CollectionName, Collections } from "./types";
 
+export { trim };
 export async function getCollection<K extends CollectionName>(name: K): Promise<Collections[K][]> {
   const seeds = seedRows(name), rows = await fetchCached(name);
   if (!rows) return seeds;
@@ -24,14 +25,4 @@ export async function getPageData(slug: string, lang: Lang): Promise<{ page: Col
   const data: Record<string, unknown> = { sections: mine.map((s) => ({ ...s, content: trim(s.content, lang) })) };
   for (const n of names) data[n] = trim(await getCollection(n), lang);
   return { page: pages.find((p) => p.slug === slug), data };
-}
-
-/** Keeps French and the page's language only, to send lighter pages. */
-export function trim<V>(v: V, lang: Lang): V {
-  if (Array.isArray(v)) return v.map((x) => trim(x, lang)) as V;
-  if (v && typeof v === "object") {
-    const keep = (k: string) => k === "fr" || k === lang || !["en", "es", "ar", "zh", "ko"].includes(k);
-    return Object.fromEntries(Object.entries(v).filter(([k]) => keep(k)).map(([k, x]) => [k, trim(x, lang)])) as V;
-  }
-  return v;
 }

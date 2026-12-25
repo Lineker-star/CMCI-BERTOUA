@@ -23,6 +23,16 @@ export function resolve(v: unknown, lang: Lang): unknown {
   return v;
 }
 
+/** Keeps French and the page's language only, to send lighter pages. */
+export function trim<V>(v: V, lang: Lang): V {
+  if (Array.isArray(v)) return v.map((x) => trim(x, lang)) as V;
+  if (!v || typeof v !== "object") return v;
+  // A text written in neither of the two keeps what it has: an empty object cannot be displayed.
+  if (isText(v) && !v.fr && !v[lang] && Object.values(v).every((x) => typeof x === "string")) return { fr: pick(v, lang) } as V;
+  const keep = (k: string) => k === "fr" || k === lang || !isLang(k);
+  return Object.fromEntries(Object.entries(v).filter(([k]) => keep(k)).map(([k, x]) => [k, trim(x, lang)])) as V;
+}
+
 /** Collections keep French in their columns and the rest in "translations". */
 export function localizeRow<T extends object>(row: T, lang: Lang): T {
   const tr = (row as { translations?: Partial<Record<Lang, Record<string, string>>> }).translations?.[lang];

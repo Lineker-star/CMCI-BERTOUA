@@ -110,7 +110,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       # Public values: they are part of every page the browser receives.
-      - run: npm run build
+      - name: Build with the live content
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log || { echo "::error::$(grep -m1 -A1 'Error occurred\|Error:' build.log | tr '\n' ' ')"; exit 1; }
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://pjqpcqlzaufidgbycbor.supabase.co' }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_5qdyxmQHUfZJjOf_bJ7zew_B_rmI39D' }}
