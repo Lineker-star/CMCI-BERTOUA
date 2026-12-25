@@ -1,11 +1,15 @@
 # Going live
 
-`cmcibertoua.com` currently serves WordPress from the same Hostinger account. **Upload to a test subdomain first.** Uploading straight into the WordPress folder replaces its `.htaccess` and breaks it.
+```
+VS Code ──push──► GitHub main ──tests, build──► GitHub hostinger ──► public_html
+```
+
+The pipeline builds the site and pushes the finished files to the `hostinger` branch. Hostinger watches that branch. Never edit it by hand, and never connect Hostinger to `main`: that branch holds the source code, not the site.
 
 ## 1. Supabase
 
 1. Open the project `pjqpcqlzaufidgbycbor` > **Project Settings > API Keys** and copy the **publishable** key.
-2. **Authentication > URL Configuration**: Site URL `https://cmcibertoua.com`; add the redirect URLs `https://cmcibertoua.com/**`, `https://nouveau.cmcibertoua.com/**` and `http://localhost:3000/**`.
+2. **Authentication > URL Configuration**: Site URL `https://cmcibertoua.com`; add the redirect URLs `https://cmcibertoua.com/**` and `http://localhost:3000/**`.
 3. **Project Settings > Database**: note the database password (reset it if it is lost).
 4. **Account > Access Tokens** (supabase.com/dashboard/account/tokens): create a token named `github-actions`.
 
@@ -15,30 +19,21 @@ Supabase's built-in e-mail service only sends a few messages an hour. Before ope
 
 ## 2. Hostinger
 
-1. hPanel > **Domains > Subdomains**: create `nouveau.cmcibertoua.com` and note its folder.
-2. hPanel > **Files > FTP Accounts**: create an account **limited to that folder**. Note the host, user and password.
-3. **SSL**: check that a certificate covers the subdomain.
+1. hPanel > **Websites > Add website > I have a site > Deploy from Git**, with the domain `cmcibertoua.com`. If the website already exists: its dashboard > **Advanced > Git**.
+2. **Connect with GitHub**, authorise, and select the repository `CMCI-BERTOUA`.
+3. Branch `hostinger`, source directory `./`, root directory `public_html`, then **Deploy**. Each deployment deletes the files of the root directory that are not in the branch: back up anything worth keeping first.
+4. Check that **Auto-deployment** is on.
+5. **Security > SSL**: check that the certificate is active. The site always redirects to HTTPS.
 
-## 3. GitHub
+## 3. Automatic database updates (optional)
 
 Repository > **Settings > Secrets and variables > Actions**. Type the values yourself; never send them in a chat or commit them.
 
-| Secrets | Value |
-| --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Token from step 1.4 |
-| `SUPABASE_DB_PASSWORD` | Database password |
-| `FTP_SERVER` | FTP host |
-| `FTP_USERNAME` | FTP user |
-| `FTP_PASSWORD` | FTP password |
-
-| Variables | Value |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://pjqpcqlzaufidgbycbor.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
-| `NEXT_PUBLIC_SITE_URL` | `https://nouveau.cmcibertoua.com` |
-| `SUPABASE_PROJECT_REF` | `pjqpcqlzaufidgbycbor` (turns the migrations on) |
-| `FTP_SERVER_DIR` | `./` when the FTP account is limited to the folder |
-| `DEPLOY_ENABLED` | `true` (turns the upload on) |
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `SUPABASE_ACCESS_TOKEN` | Token from step 1.4 |
+| Secret | `SUPABASE_DB_PASSWORD` | Database password |
+| Variable | `SUPABASE_PROJECT_REF` | `pjqpcqlzaufidgbycbor` (turns the updates on) |
 
 Then **Actions > Pipeline > Run workflow**.
 
@@ -58,12 +53,6 @@ update public.profiles set role = 'admin' where email = 'YOUR-EMAIL';
 
 Other roles are then given from `/admin/`. What the administration can do: [ADMINISTRATION.md](ADMINISTRATION.md).
 
-## 5. Switching the main domain
+## 5. Going back
 
-1. Check the test address: forms, login, admin, the six languages, phone display.
-2. hPanel > **Files > Backups**: create a full backup of files **and** database, and download it.
-3. Move the WordPress files out of `public_html` into a folder outside it. Do not delete them.
-4. Create an FTP account limited to `public_html`, update the FTP secrets, and set `NEXT_PUBLIC_SITE_URL` to `https://cmcibertoua.com`.
-5. Run the pipeline, then clear the cache in hPanel (**Performance > CDN / Cache**).
-
-To go back: put the WordPress files back in `public_html`, including its `.htaccess`.
+Hostinger > **Advanced > Git > All deployments** shows what is online. To return to an earlier version, revert the change on `main` and push: the pipeline publishes the result.

@@ -5,6 +5,8 @@ ErrorDocument 404 /404.html
 AddType application/manifest+json .webmanifest
 
 RewriteEngine On
+# Hostinger may keep Git data next to the site
+RewriteRule (^|/)\.git - [R=404,L]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

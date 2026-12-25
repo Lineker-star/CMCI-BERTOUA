@@ -7,7 +7,7 @@ Visitor ──► Hostinger (static HTML, images, .htaccess)
    │
    └──────► Supabase (PostgreSQL + row-level security, Auth, Storage)
                  ▲
-GitHub Actions ──┴─ tests ► migrations ► build ► FTPS upload to Hostinger
+GitHub Actions ──┴─ tests ► migrations ► build ► hostinger branch ► Hostinger
 ```
 
 - **Next.js static export.** Every page is ready-made HTML: fast on mobile networks, readable by search engines, and it runs on any Hostinger plan without Node.js.
