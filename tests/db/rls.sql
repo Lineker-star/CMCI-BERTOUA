@@ -187,4 +187,11 @@ do $$ begin
   begin insert into prayer_requests (subject, message) values ('x', 'xx'); exception when program_limit_exceeded then return; end;
   raise exception 'throttle did not trigger';
 end $$;
+-- Supabase refuses an update or a delete without a "where"; a plain PostgreSQL does not
+do $$ declare bad text; begin
+  select string_agg(p.proname || ': ' || trim(s), E'\n') into bad
+  from pg_proc p, regexp_split_to_table(regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), ';') s
+  where p.pronamespace = 'public'::regnamespace and s ~* '\m(update\s+public\.\S+\s+set|delete\s+from)\M' and s !~* '\mwhere\M';
+  if bad is not null then raise exception 'no where: %', bad; end if;
+end $$;
 \echo RLS TESTS PASSED
