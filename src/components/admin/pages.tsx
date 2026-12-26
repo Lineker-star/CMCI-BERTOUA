@@ -48,7 +48,7 @@ export function PagesList() {
       <SearchBox value={q} onChange={setQ} placeholder={t("Rechercher une page")} />
       <Notice error={error} />
       {!rows && !error && <p role="status" className="mt-6">{t("Chargement…")}</p>}
-      <ul className="mt-6 grid gap-3 xl:grid-cols-2">
+      <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
         {shown?.map((p) => {
           const mine = sections?.filter((s) => s.page === p.slug) ?? [], image = p.image_url ?? cover(mine);
           return (
@@ -88,7 +88,7 @@ const label = (s: Section, lang: Lang) => pick(((s.content.title ?? s.content.qu
 function PageEditor({ data, reload, saved }: { data: Loaded; reload: () => void; saved: boolean }) {
   const { t, lang: ui } = useI18n();
   const [page, setPage] = useState(data.page), [sections, setSections] = useState(data.sections);
-  const [lang, setLang] = useState<Lang>(ui), [open, setOpen] = useState<string>(""), [adding, setAdding] = useState(false), [mobile, setMobile] = useState(false);
+  const [lang, setLang] = useState<Lang>(ui), [open, setOpen] = useState<string>(""), [adding, setAdding] = useState(false), [mobile, setMobile] = useState(() => innerWidth < 768);
   const [dirty, setDirty] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   useUnsaved(dirty);
   const change = (next: Section[]) => { setSections(next); setDirty(true); };
@@ -133,8 +133,8 @@ function PageEditor({ data, reload, saved }: { data: Loaded; reload: () => void;
       </Head>
       <Notice error={error} ok={saved && !dirty ? SAVED : undefined} />
       <div className="mb-5"><LangTabs lang={lang} setLang={setLang} count={(l) => missing(PAGE_FIELDS, page as never, l) + sections.reduce((k, s) => k + missing(BLOCKS[s.type]?.fields ?? [], s.content, l), 0)} /></div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(380px,5fr)_minmax(0,6fr)] 2xl:grid-cols-[minmax(440px,2fr)_minmax(0,3fr)]">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(380px,5fr)_minmax(0,6fr)] 2xl:grid-cols-[minmax(440px,2fr)_minmax(0,3fr)]">
+        <div className="min-w-0 space-y-4">
           <details className="tile p-4" open={!page.is_published || undefined}>
             <summary className="flex min-h-11 list-none items-center font-semibold text-ink hover:text-blue">{t("Réglages de la page")}</summary>
             <div className="mt-4"><Fields fields={PAGE_FIELDS} value={page as never} lang={lang} onChange={(v) => { setPage(v as never); setDirty(true); }} /></div>
@@ -146,9 +146,9 @@ function PageEditor({ data, reload, saved }: { data: Loaded; reload: () => void;
               const block = BLOCKS[s.type], on = open === s.slug, name = block ? t(block.name) : s.type;
               return (
                 <div className={`rounded-xl border bg-white ${on ? "border-blue shadow-lg shadow-ink/5" : "border-line"} ${s.is_published ? "" : "opacity-65"}`} data-section={s.type}>
-                  <div className="flex items-center p-1">
-                    {handle}
-                    <button type="button" aria-expanded={on} onClick={() => setOpen(on ? "" : s.slug)} className="min-h-11 min-w-0 flex-1 px-2 text-start"><span className="block truncate font-semibold text-ink">{name}</span>{label(s, lang) && <span className="block truncate text-sm">{label(s, lang)}</span>}</button>
+                  <div className="flex items-center p-1 max-sm:flex-wrap max-sm:justify-end">
+                    {handle && <span className="max-sm:me-auto">{handle}</span>}
+                    <button type="button" aria-expanded={on} onClick={() => setOpen(on ? "" : s.slug)} className="min-h-11 min-w-0 flex-1 px-2 text-start max-sm:order-first max-sm:basis-full"><span className="block truncate font-semibold text-ink">{name}</span>{label(s, lang) && <span className="block truncate text-sm">{label(s, lang)}</span>}</button>
                     {missing(block?.fields ?? [], s.content, lang) > 0 && <span className="mx-1 size-2.5 shrink-0 rounded-full bg-ember" title={t("Traduction incomplète")} />}
                     <button type="button" onClick={() => patch(s.slug, { is_published: !s.is_published })} aria-label={s.is_published ? t("Masquer") : t("Afficher")} title={s.is_published ? t("Masquer") : t("Afficher")} className={iconBtn}>{s.is_published ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</button>
                     <button type="button" onClick={() => duplicate(s)} aria-label={t("Dupliquer")} title={t("Dupliquer")} className={iconBtn}><Copy className="size-4" /></button>
@@ -162,6 +162,7 @@ function PageEditor({ data, reload, saved }: { data: Loaded; reload: () => void;
         </div>
         <Preview page={page.slug} sections={visible} lang={lang} open={open} onSelect={setOpen} mobile={mobile} setMobile={setMobile} />
       </div>
+      {dirty && <div className="drop sticky bottom-0 z-20 -mx-5 mt-5 border-t border-line bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 xl:hidden"><button type="button" onClick={save} disabled={busy} className="btn-blue w-full">{busy ? t("Enregistrement…") : t("Enregistrer et publier")}</button></div>}
       {adding && <Catalogue onPick={add} onClose={() => setAdding(false)} />}
     </div>
   );
@@ -180,7 +181,7 @@ function Preview({ page, sections, lang, open, onSelect, mobile, setMobile }: { 
   }, [onSelect]);
   useEffect(() => { if (ready) post({ type: "cmci-preview", sections }); }, [ready, sections, post]);
   useEffect(() => { if (open) post({ type: "cmci-focus", section: open }); }, [open, post, ready]);
-  const w = mobile ? 390 : 1280, k = Math.min(1, width / w), h = 760;
+  const w = mobile ? 390 : 1280, k = Math.min(1, width / w), h = width < 600 ? 620 : 760;
   return (
     <div className="min-w-0 xl:sticky xl:top-6">
       <div className="mb-3 flex items-center justify-between gap-3"><p className="text-sm">{t("Aperçu en direct. Cliquez sur une section pour la modifier.")}</p>

@@ -18,7 +18,7 @@ const localDate = (iso: string) => new Date(Date.parse(iso) - new Date(iso).getT
 export function LangTabs({ lang, setLang, count }: { lang: Lang; setLang: (l: Lang) => void; count?: (l: Lang) => number }) {
   const { t } = useI18n();
   return (
-    <div role="group" aria-label={t("Langue du contenu")} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={t("Langue du contenu")} className="-mx-5 flex gap-1.5 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
       {LANG_CODES.map((l) => {
         const n = count?.(l) ?? 0;
         return <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)} title={n ? t("Textes à traduire : {n}", { n }) : undefined} className="chip gap-2 px-3">{LANGS[l].name}{n > 0 && <span className="rounded-full bg-ember px-1.5 text-xs font-bold text-night">{n}</span>}</button>;
@@ -91,7 +91,7 @@ function FileInput({ kind, id, value, onChange }: { kind: "image" | "file"; id: 
       {kind === "image" && value && <img src={value} alt={t("Aperçu")} className="h-20 w-28 rounded-lg border border-line bg-paper object-cover" />}
       <button type="button" onClick={() => setOpen(true)} className="btn-line">{kind === "image" ? <ImagePlus className="size-4" aria-hidden /> : <Paperclip className="size-4" aria-hidden />}{kind === "image" ? t("Choisir une photo") : t("Choisir un fichier")}</button>
       {value && <button type="button" onClick={() => onChange("")} className="link min-h-11">{t("Retirer")}</button>}
-      <input id={id} dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} placeholder={t("ou collez un lien")} className="field min-w-40 flex-1 text-sm" />
+      <input id={id} dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} placeholder={t("ou collez un lien")} className="field min-w-40 flex-1" />
       {open && <Picker kind={kind} onPick={onChange} onClose={() => setOpen(false)} />}
     </div>
   );

@@ -234,5 +234,13 @@
   "Le serveur ne peut pas enregistrer ces réglages. Contactez votre hébergeur.": "El servidor no puede guardar estos ajustes. Contacte con su proveedor de alojamiento.",
   "La base de données n’est pas à jour : exécutez les dernières migrations dans Supabase.": "La base de datos no está actualizada: ejecute las últimas migraciones en Supabase.",
   "Vérifiez les champs : une valeur manque ou n’est pas valide.": "Revise los campos: falta un valor o no es válido.",
-  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "El servidor de envío no ha respondido. Inténtelo de nuevo en un momento."
+  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "El servidor de envío no ha respondido. Inténtelo de nuevo en un momento.",
+  "Accès rapide": "Acceso rápido",
+  "Agrandir l’affiche": "Ampliar el cartel",
+  "Voir plus de centres ({n})": "Ver más centros ({n})",
+  "En savoir plus": "Más información",
+  "Accueil": "Inicio",
+  "Programmes": "Programas",
+  "Sermons": "Sermones",
+  "Centres": "Centros"
 }

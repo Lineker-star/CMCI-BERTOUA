@@ -234,5 +234,13 @@
   "Le serveur ne peut pas enregistrer ces réglages. Contactez votre hébergeur.": "서버가 이 설정을 저장할 수 없습니다. 호스팅 업체에 문의하세요.",
   "La base de données n’est pas à jour : exécutez les dernières migrations dans Supabase.": "데이터베이스가 최신 상태가 아닙니다. Supabase에서 최신 마이그레이션을 실행하세요.",
   "Vérifiez les champs : une valeur manque ou n’est pas valide.": "입력란을 확인하세요. 빠졌거나 올바르지 않은 값이 있습니다.",
-  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "발송 서버가 응답하지 않았습니다. 잠시 후 다시 시도하세요."
+  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "발송 서버가 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
+  "Accès rapide": "빠른 메뉴",
+  "Agrandir l’affiche": "포스터 크게 보기",
+  "Voir plus de centres ({n})": "센터 더 보기 ({n})",
+  "En savoir plus": "자세히 보기",
+  "Accueil": "홈",
+  "Programmes": "프로그램",
+  "Sermons": "설교",
+  "Centres": "센터"
 }

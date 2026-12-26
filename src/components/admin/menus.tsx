@@ -43,14 +43,14 @@ export function Menus() {
       <Sortable rows={mine} id={(r) => r.id} onChange={reorder}>
         {(r, _i, handle) => edit?.id === r.id ? form : (
           <div>
-            <div className={`flex items-center rounded-xl border border-line bg-white p-1 ${r.is_published ? "" : "opacity-60"}`}>
-              {handle}<div className="min-w-0 flex-1 px-2"><p className="truncate font-medium text-ink">{pick(r.label, lang)}</p><p className="truncate text-sm" dir="ltr">{r.href}</p></div>
+            <div className={`flex items-center rounded-xl border border-line bg-white p-1 max-sm:flex-wrap max-sm:justify-end ${r.is_published ? "" : "opacity-60"}`}>
+              {handle && <span className="max-sm:me-auto">{handle}</span>}<div className="min-w-0 flex-1 px-2 max-sm:pt-1.5 max-sm:order-first max-sm:basis-full"><p className="truncate font-medium text-ink">{pick(r.label, lang)}</p><p className="truncate text-sm" dir="ltr">{r.href}</p></div>
               {missing(NAV_FIELDS, r as never, lang) > 0 && <span className="mx-1 size-2.5 rounded-full bg-ember" title={t("Traduction incomplète")} />}
               <button type="button" aria-label={r.is_published ? t("Masquer") : t("Afficher")} onClick={async () => { if (check(await db().from("nav_items").update({ is_published: !r.is_published }).eq("id", r.id).select("id"))) load(); }} className={iconBtn}>{r.is_published ? <Eye className="size-4" /> : <EyeOff className="size-4" />}</button>
               <button type="button" aria-label={t("Modifier {name}", { name: pick(r.label, ui) })} onClick={() => setEdit(r)} className={`${iconBtn} text-blue`}><Pencil className="size-4" /></button>
               <button type="button" aria-label={t("Supprimer {name}", { name: pick(r.label, ui) })} onClick={async () => { if (confirm(t("Supprimer « {name} » ? Vous pourrez le restaurer depuis l’historique.", { name: pick(r.label, ui) })) && check(await db().from("nav_items").delete().eq("id", r.id).select("id"))) load(); }} className={`${iconBtn} text-brick hover:bg-brick-soft`}><Trash2 className="size-4" /></button>
             </div>
-            {location === "header" && !parent && <div className="ms-8 mt-2 border-s-2 border-line ps-3">{list(location, r.slug)}{add(location, r.slug, t("Ajouter un sous-lien"))}</div>}
+            {location === "header" && !parent && <div className="ms-3 mt-2 border-s-2 sm:ms-8 border-line ps-3">{list(location, r.slug)}{add(location, r.slug, t("Ajouter un sous-lien"))}</div>}
           </div>
         )}
       </Sortable>
@@ -62,7 +62,7 @@ export function Menus() {
       <LangTabs lang={lang} setLang={setLang} count={(l) => (rows ?? []).reduce((n, r) => n + missing(NAV_FIELDS, r as never, l), 0)} />
       <Notice error={error} />
       {!rows && !error && <p role="status" className="mt-6">{t("Chargement…")}</p>}
-      {rows && <div className="mt-6 grid items-start gap-6 xl:grid-cols-[3fr_2fr_2fr]">{PLACES.map(([k, l]) => <section key={k} className="tile bg-paper p-4"><h2 className="mb-4 text-xl font-semibold">{t(l)}</h2>{list(k, null)}<div className="mt-2">{add(k, null, t("Ajouter un lien"))}</div></section>)}</div>}
+      {rows && <div className="mt-6 grid grid-cols-1 items-start gap-6 md:max-xl:grid-cols-2 xl:grid-cols-[3fr_2fr_2fr]">{PLACES.map(([k, l]) => <section key={k} className={`tile min-w-0 bg-paper p-3 sm:p-4 ${k === "header" ? "md:max-xl:col-span-2" : ""}`}><h2 className="mb-4 text-xl font-semibold">{t(l)}</h2>{list(k, null)}<div className="mt-2">{add(k, null, t("Ajouter un lien"))}</div></section>)}</div>}
     </div>
   );
 }

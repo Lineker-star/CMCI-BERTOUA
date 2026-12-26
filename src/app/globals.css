@@ -16,6 +16,7 @@
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-title), system-ui, sans-serif;
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.25, 1.35, 0.4, 1);
 }
 
 @layer base {
@@ -37,6 +38,8 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  /* Phones with a notch, held sideways. */
+  @supports (padding: max(0px)) { .wrap { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); } @media (width >= 40rem) { .wrap { padding-left: max(2rem, env(safe-area-inset-left)); padding-right: max(2rem, env(safe-area-inset-right)); } } }
   .display { @apply text-[2.7rem] font-extrabold leading-[1] sm:text-6xl lg:text-[5.2rem]; }
   .display-2 { @apply text-4xl font-extrabold leading-[1.04] sm:text-6xl lg:text-7xl; }
   .h1 { @apply text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl; }
@@ -52,18 +55,29 @@
   :is(.btn-brick, .btn-blue)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%); transform: translateX(-110%); transition: transform 0.7s var(--ease-soft); }
   :is(.btn-brick, .btn-blue):hover::after { transform: translateX(110%); }
   .field { @apply min-h-11 w-full rounded-lg border border-[#8b9bb1] bg-white px-3.5 py-2.5 text-base text-ink transition-[border-color,box-shadow] placeholder:text-[#66758c] focus:border-blue focus:shadow-[0_0_0_4px_var(--color-sky)] focus:outline-none; }
-  .chip { @apply inline-flex min-h-10 items-center whitespace-nowrap rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink transition-colors duration-300 hover:border-blue; }
+  .chip { @apply inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink transition-colors duration-300 hover:border-blue; }
   .chip[aria-pressed="true"] { @apply border-blue bg-blue text-white; }
   .link { @apply font-semibold text-blue underline decoration-blue/30 underline-offset-4 hover:decoration-blue; }
   .tile { @apply rounded-2xl border border-line bg-white; }
   .lift { @apply transition-[transform,box-shadow,border-color] duration-500 ease-soft hover:-translate-y-1.5 hover:border-blue/40 hover:shadow-2xl hover:shadow-ink/12; }
   .zoom { @apply transition-transform duration-[900ms] ease-soft group-hover:scale-105; }
   .nav-icon { @apply grid size-11 grid-flow-col place-items-center rounded-lg transition-colors hover:bg-current/10; }
-  .foot-link { @apply inline-block py-1.5 transition-[color,transform] hover:translate-x-1 hover:text-white rtl:hover:-translate-x-1; }
+  .foot-link { @apply inline-block py-1.5 pointer-coarse:py-2.5 transition-[color,transform] hover:translate-x-1 hover:text-white rtl:hover:-translate-x-1; }
 }
 
+/* ───────── Quick access bar: phones held upright only ───────── */
+:root { --tabbar: 0px; }
+.tabbar { display: none; padding-bottom: env(safe-area-inset-bottom); }
+@media (width < 48rem) and (orientation: portrait) { :root:has(.tabbar) { --tabbar: calc(4rem + 1px + env(safe-area-inset-bottom)); } .tabbar { display: block; } body:has(.tabbar) { padding-bottom: var(--tabbar); } }
+.hero-full { min-height: calc(100svh - var(--tabbar)); }
+/* Phones held sideways: little height, so the opening photo must not hide its own text. */
+@media (height < 31rem) and (orientation: landscape) { .hero-full > .wrap { padding-top: 6rem; } .hero-full .display { font-size: 2.6rem; } .page-hero > .wrap { min-height: 0; padding-top: 6rem; padding-bottom: 2.5rem; } .page-hero .display-2 { font-size: 2.6rem; } }
+/* Nothing to hover on a touch screen: cards answer to the finger instead. */
+@media (hover: none) { .lift:active, .btn-brick:active, .btn-blue:active, .btn-line:active, .btn-white:active, .btn-glass:active { transform: scale(0.97); } }
+
 /* ───────── Header: transparent over the opening photo, then solid; hides while reading down ───────── */
-.site-header { color: var(--color-ink); background: rgb(255 255 255 / 0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--color-line); transition: background-color 0.4s, color 0.4s, border-color 0.4s, transform 0.45s var(--ease-soft); }
+
+.site-header { padding-top: env(safe-area-inset-top); color: var(--color-ink); background: rgb(255 255 255 / 0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--color-line); transition: background-color 0.4s, color 0.4s, border-color 0.4s, transform 0.45s var(--ease-soft); }
 .hero-top { margin-top: -4.55rem; }
 body:has(.hero-top) .site-header[data-state="top"]:not(:has(dialog[open])) { color: #fff; background: linear-gradient(rgb(8 23 51 / 0.55), transparent); backdrop-filter: none; border-color: transparent; }
 .site-header[data-state="down"]:not(:focus-within):not(:has(details[open])) { transform: translateY(-100%); }
@@ -76,6 +90,8 @@ body:has(.hero-top) .site-header[data-state="top"]:not(:has(dialog[open])) { col
 .pin { border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 8px rgb(8 23 51 / 0.45); }
 .leaflet-container { font: inherit; z-index: 0; }
 .leaflet-popup-content { margin: 14px 16px; }
+.leaflet-touch .leaflet-bar a { width: 42px; height: 42px; line-height: 42px; }
+.leaflet-popup-content a { display: inline-block; padding-block: 8px; font-weight: 600; }
 .carousel { scrollbar-width: none; scroll-padding-inline: 1.25rem; }
 .carousel::-webkit-scrollbar { display: none; }
 @media (width >= 40rem) { .carousel { scroll-padding-inline: 0; } }
@@ -105,6 +121,7 @@ body:has(.hero-top) .site-header[data-state="top"]:not(:has(dialog[open])) { col
   [data-anim] .page-in { animation: page 0.6s var(--ease-soft) backwards; }
   [data-anim] .drop { animation: rise 0.3s var(--ease-soft); }
   [data-anim] dialog[open].sheet { animation: sheet 0.45s var(--ease-soft); }
+  [data-anim] dialog[open].sheet nav > * > li { animation: rise 0.5s var(--ease-soft) calc(sibling-index() * 45ms + 60ms) both; }
   [data-anim] dialog[open].pop { animation: pop 0.4s var(--ease-soft); }
   [data-anim] dialog[open]::backdrop { animation: fade 0.3s; }
   [data-anim] .photo-in { animation: pop 0.45s var(--ease-soft); }
@@ -144,7 +161,8 @@ body:has(.hero-top) .site-header[data-state="top"]:not(:has(dialog[open])) { col
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
 @keyframes page { from { opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
-@keyframes sheet { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes sheet { from { opacity: 0; transform: translateX(var(--from, 60px)); } }
+:dir(rtl) .sheet { --from: -60px; }
 @keyframes pop { from { opacity: 0; transform: scale(0.94); } }
 @keyframes pulse { 50% { opacity: 0.3; } }
 @keyframes ring { 70% { box-shadow: 0 0 0 16px transparent; } 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brick) 60%, transparent); } }
@@ -158,9 +176,32 @@ body:has(.hero-top) .site-header[data-state="top"]:not(:has(dialog[open])) { col
 .preview:hover::after { content: ""; position: absolute; inset: 0; z-index: 30; box-shadow: inset 0 0 0 4px var(--color-cyan); pointer-events: none; }
 
 /* ───────── Adverts ───────── */
-html[data-anim] .ad-rise { animation: ad-rise 0.7s var(--ease-soft) both; }
-html[data-anim] .ad-pop[open] { animation: ad-pop 0.55s var(--ease-soft) both; }
-html[data-anim] .ad-pop[open]::backdrop { animation: ad-fade 0.4s both; }
-@keyframes ad-rise { from { opacity: 0; transform: translateY(40px); } }
-@keyframes ad-pop { from { opacity: 0; transform: translateY(28px) scale(0.94); } }
+.ad-box { max-height: 90dvh; padding-bottom: env(safe-area-inset-bottom); background-image: radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 0.13), transparent 60%); }
+@media (hover: none) { html:has(dialog[open]) { overflow: hidden; } }
+@media (height < 31rem) and (orientation: landscape) { .ad-text { padding: 1.25rem 3.5rem 1.25rem 1.5rem !important; } .ad-text h2 { font-size: 1.3rem; } .ad-text p { margin-top: 0.6rem; font-size: 0.95rem; line-height: 1.45; } .ad-text .ad-cta { min-height: 2.75rem; } .ad-text .ad-in:last-child { margin-top: 0.9rem; } .ad-text .ad-line { margin-bottom: 0.6rem; } }
+.ad-pop::backdrop { background: rgb(8 23 51 / 0.72); backdrop-filter: blur(6px); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-anim] .ad-rise { animation: ad-rise 0.7s var(--ease-spring) both; }
+  [data-anim] .ad-pop[open] { animation: ad-pop 0.75s var(--ease-spring) both; }
+  [data-anim] .ad-pop[open]::backdrop { animation: ad-fade 0.5s both; }
+  [data-anim] .ad-pop[open] .ad-photo { animation: ad-photo 1.1s var(--ease-soft) both; }
+  [data-anim] .ad-pop[open] .ad-glow { animation: ad-glow 7s ease-in-out infinite alternate; }
+  [data-anim] .ad-pop[open] .ad-line { animation: ad-line 0.7s var(--ease-soft) 0.35s both; transform-origin: center; }
+  [data-anim] .ad-pop[open] .ad-in { animation: rise 0.7s var(--ease-soft) calc(var(--i, 0) * 110ms + 300ms) both; }
+  /* A light crosses the button from time to time: it is the one thing to press. */
+  [data-anim] .ad-pop[open] .ad-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.4) 50%, transparent 70%); animation: ad-shine 3.6s ease-in-out 1.4s infinite; }
+  [data-anim] .ad-pop[data-leaving] { animation: ad-out 0.3s ease-in both; }
+  [data-anim] .ad-pop[data-leaving]::backdrop { animation: ad-fade 0.3s reverse both; }
+  [data-anim] .ad-rise[data-leaving] { animation: ad-out 0.3s ease-in both; }
+  @media (width < 40rem) { [data-anim] .ad-pop[open]:not([data-leaving]) { animation-name: ad-sheet; animation-timing-function: var(--ease-soft); animation-duration: 0.6s; } [data-anim] .ad-pop[data-leaving] { animation-name: ad-sheet-out; } }
+}
+@keyframes ad-rise { from { opacity: 0; transform: translateY(60px) scale(0.96); } }
+@keyframes ad-pop { from { opacity: 0; transform: perspective(1200px) translateY(60px) rotateX(14deg) scale(0.88); } }
+@keyframes ad-out { to { opacity: 0; transform: translateY(24px) scale(0.95); } }
+@keyframes ad-sheet { from { transform: translateY(100%); } }
+@keyframes ad-sheet-out { to { transform: translateY(100%); } }
 @keyframes ad-fade { from { opacity: 0; } }
+@keyframes ad-photo { from { opacity: 0; transform: scale(1.1); clip-path: inset(8% 8% 8% 8% round 1rem); } to { clip-path: inset(0); } }
+@keyframes ad-glow { from { transform: scale(1.25); opacity: 0.5; } to { transform: scale(1.5) rotate(4deg); opacity: 0.85; } }
+@keyframes ad-line { from { transform: scaleX(0); } }
+@keyframes ad-shine { 0%, 55% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }

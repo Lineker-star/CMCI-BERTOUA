@@ -234,5 +234,13 @@
   "Le serveur ne peut pas enregistrer ces réglages. Contactez votre hébergeur.": "The server cannot save these settings. Contact your hosting provider.",
   "La base de données n’est pas à jour : exécutez les dernières migrations dans Supabase.": "The database is not up to date: run the latest migrations in Supabase.",
   "Vérifiez les champs : une valeur manque ou n’est pas valide.": "Check the fields: a value is missing or not valid.",
-  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "The sending server did not answer. Try again in a moment."
+  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "The sending server did not answer. Try again in a moment.",
+  "Accès rapide": "Quick access",
+  "Agrandir l’affiche": "Enlarge the poster",
+  "Voir plus de centres ({n})": "See more centres ({n})",
+  "En savoir plus": "Learn more",
+  "Accueil": "Home",
+  "Programmes": "Programmes",
+  "Sermons": "Sermons",
+  "Centres": "Centres"
 }

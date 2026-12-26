@@ -115,12 +115,12 @@ function Shell({ choose, logo, access, check }: { choose: (l: Lang) => void; log
   else if (box) view = <InboxView key={section} box={box} />;
   return (
     <div className="min-h-svh bg-paper lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="bg-night text-white/85 lg:sticky lg:top-0 lg:h-svh lg:overflow-y-auto">
-        <div className="flex items-center justify-between p-4"><a href="/" target="_blank" className="flex items-center gap-3 font-display font-bold text-white"><img src={logo} alt="" className="size-10 rounded-lg bg-white object-contain p-0.5" />{t("Administration")}</a>
+      <aside className="sticky top-0 z-30 bg-night text-white/85 lg:h-svh lg:overflow-y-auto">
+        <div className="flex items-center justify-between px-4 py-2.5 lg:py-4"><a href="/" target="_blank" className="flex items-center gap-3 font-display font-bold text-white"><img src={logo} alt="" className="size-10 rounded-lg bg-white object-contain p-0.5" />{t("Administration")}</a>
           <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={t("Menu")} className="grid size-11 place-items-center rounded-lg hover:bg-white/10 lg:hidden">{menu ? <X /> : <Menu />}</button></div>
-        <nav aria-label={t("Administration")} className={`${menu ? "" : "hidden"} space-y-5 px-3 pb-6 lg:block`}>
-          {groups.map(([name, items]) => <div key={name}>{name && <p className="mb-1 px-3 text-sm text-white/65">{t(name)}</p>}
-            <ul>{items.map(([k, l, Icon]) => <li key={k}><a href={`#/${k}`} onClick={() => setMenu(false)} aria-current={section === k ? "page" : undefined} className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] font-medium transition-colors hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-ink"><Icon className="size-4.5 shrink-0" aria-hidden />{t(l)}{unread[k] > 0 && <span className="ms-auto rounded-full bg-ember px-2 text-sm font-bold text-night">{unread[k]}</span>}</a></li>)}</ul></div>)}
+        <nav aria-label={t("Administration")} className={`${menu ? "drop max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:max-h-[calc(100dvh-4rem)] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:bg-night max-lg:shadow-2xl sm:max-lg:columns-2" : "hidden"} space-y-5 px-3 pb-6 lg:block`}>
+          {groups.map(([name, items]) => <div key={name} className="break-inside-avoid">{name && <p className="mb-1 px-3 text-sm text-white/65">{t(name)}</p>}
+            <ul>{items.map(([k, l, Icon]) => <li key={k}><a href={`#/${k}`} onClick={() => setMenu(false)} aria-current={section === k ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] font-medium transition-colors hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-ink"><Icon className="size-4.5 shrink-0" aria-hidden />{t(l)}{unread[k] > 0 && <span className="ms-auto rounded-full bg-ember px-2 text-sm font-bold text-night">{unread[k]}</span>}</a></li>)}</ul></div>)}
         </nav>
       </aside>
       <div className="min-w-0">

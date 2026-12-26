@@ -234,5 +234,13 @@
   "Le serveur ne peut pas enregistrer ces réglages. Contactez votre hébergeur.": "服务器无法保存这些设置。请联系您的主机服务商。",
   "La base de données n’est pas à jour : exécutez les dernières migrations dans Supabase.": "数据库不是最新版本：请在 Supabase 中执行最新的迁移。",
   "Vérifiez les champs : une valeur manque ou n’est pas valide.": "请检查各字段：有内容缺失或无效。",
-  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "发送服务器没有响应。请稍后再试。"
+  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "发送服务器没有响应。请稍后再试。",
+  "Accès rapide": "快速访问",
+  "Agrandir l’affiche": "放大海报",
+  "Voir plus de centres ({n})": "查看更多中心（{n}）",
+  "En savoir plus": "了解更多",
+  "Accueil": "首页",
+  "Programmes": "聚会安排",
+  "Sermons": "讲道",
+  "Centres": "中心"
 }

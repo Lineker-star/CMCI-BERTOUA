@@ -60,11 +60,11 @@ export function ResourceList({ r }: { r: Resource }) {
       <div className="mt-6">
         <Sortable rows={shown ?? []} id={(x) => x.id} onChange={reorder} disabled={!sortable}>
           {(x, _i, handle) => (
-            <div className={`tile flex items-center gap-3 p-2 sm:pe-3 ${x.is_published === false ? "opacity-65" : ""}`}>
-              {handle}
+            <div className={`tile flex items-center p-2 max-sm:flex-wrap max-sm:justify-end sm:gap-3 sm:pe-3 ${x.is_published === false ? "opacity-65" : ""}`}>
+              {handle && <span className="max-sm:me-auto">{handle}</span>}
               {typeof x.image_url === "string" && x.image_url && <img src={x.image_url.startsWith("/images/") ? x.image_url.replace(".webp", "-sm.webp") : x.image_url} alt="" loading="lazy" className="hidden size-14 shrink-0 rounded-lg object-cover sm:block" />}
-              <a href={`#/${r.table}/${x.id}`} className="min-w-0 flex-1 px-2 py-1.5 hover:text-blue"><span className="block truncate font-medium text-ink">{name(x)}</span><span className="block truncate text-sm">{r.secondary(localizeRow(x, lang), t, lang)}</span></a>
-              {stats[x.id] && <span className="hidden text-sm md:block">{t("{v} vues, {c} clics", { v: stats[x.id].views, c: stats[x.id].clicks })}</span>}
+              <a href={`#/${r.table}/${x.id}`} className="min-w-0 flex-1 px-2 py-1.5 hover:text-blue max-sm:order-first max-sm:basis-full"><span className="font-medium text-ink max-sm:line-clamp-2 sm:block sm:truncate">{name(x)}</span><span className="block truncate text-sm">{r.secondary(localizeRow(x, lang), t, lang)}</span></a>
+              {stats[x.id] && <span className="text-sm max-sm:me-auto max-sm:px-2">{t("{v} vues, {c} clics", { v: stats[x.id].views, c: stats[x.id].clicks })}</span>}
               {r.table === "posts" && x.is_published !== false && <a href={`#/share/${x.id}`} aria-label={t("Partager {name}", { name: name(x) })} title={t("Partager")} className={`${iconBtn} text-blue`}><Share2 className="size-5" /></a>}
               {gaps(x).length > 0 && <span className="hidden rounded bg-ember/30 px-2 py-0.5 text-xs font-semibold uppercase text-ink md:block" title={t("Traduction incomplète")}>{gaps(x).join(" ")}</span>}
               <button type="button" onClick={() => act(db().from(r.table).update({ is_published: !x.is_published }).eq("id", x.id).select("id"))} aria-label={x.is_published ? t("Masquer") : t("Afficher")} title={x.is_published ? t("Masquer") : t("Afficher")} className={iconBtn}>{x.is_published ? <Eye className="size-5" /> : <EyeOff className="size-5" />}</button>
@@ -119,7 +119,7 @@ function Editor({ r, row }: { r: Resource; row?: Row }) {
       {r.table === "adverts" && <AdvertPreview r={r} v={v} lang={lang} />}
       <div className="tile p-5 sm:p-8" lang={ui}><Fields fields={r.fields} value={v} lang={lang} onChange={(x) => { setV(x); setDirty(true); }} /></div>
       <Notice error={error} />
-      <div className="sticky bottom-0 mt-5 flex gap-3 border-t border-line bg-paper py-4"><button type="button" onClick={save} disabled={busy} className="btn-blue">{busy ? t("Enregistrement…") : t("Enregistrer")}</button><a href={`#/${r.table}`} className="btn-line">{t("Annuler")}</a></div>
+      <div className="sticky bottom-0 z-20 -mx-5 mt-5 flex gap-3 border-t border-line bg-paper/95 px-5 py-3 backdrop-blur max-sm:*:flex-1 sm:mx-0 sm:px-0 sm:py-4"><button type="button" onClick={save} disabled={busy} className="btn-blue">{busy ? t("Enregistrement…") : t("Enregistrer")}</button><a href={`#/${r.table}`} className="btn-line">{t("Annuler")}</a></div>
     </div>
   );
 }

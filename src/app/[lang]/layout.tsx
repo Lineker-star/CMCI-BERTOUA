@@ -4,6 +4,7 @@ import { Adverts } from "@/components/adverts";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { SiteProviders } from "@/components/providers";
+import { TabBar } from "@/components/tabbar";
 import { getCollection, trim } from "@/lib/data";
 import { getT, siteDict } from "@/lib/dict";
 import { LANGS, LANG_CODES, localizeRow, type Lang } from "@/lib/i18n";
@@ -15,7 +16,7 @@ import "../globals.css";
 type Props = { params: Promise<{ lang: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => LANG_CODES.map((lang) => ({ lang }));
-export const viewport: Viewport = { themeColor: "#081733" };
+export const viewport: Viewport = { themeColor: "#081733", viewportFit: "cover" };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = (await params) as { lang: Lang };
   const s = await settings(lang);
@@ -44,6 +45,7 @@ export default async function RootLayout({ params, children }: Props & { childre
           <Header />
           <main id="contenu" className="overflow-x-clip">{children}</main>
           <Footer />
+          <TabBar />
           <Adverts />
         </SiteProviders>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, "\\u003c") }} />

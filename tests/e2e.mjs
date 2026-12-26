@@ -105,7 +105,7 @@ async function mobileMenu(ctx) {
   const p = await ctx.newPage(); await p.goto(BASE + "/fr/");
   await p.getByRole("button", { name: "Ouvrir le menu" }).click();
   await p.locator("dialog summary", { hasText: "Notre église" }).click(); await p.locator("dialog a", { hasText: "Nos centres" }).click();
-  await p.waitForURL("**/fr/centres/"); await p.waitForTimeout(300); check((await p.locator("dialog[open]").count()) === 0, "mobile menu closes"); await p.close();
+  await p.waitForURL("**/fr/centres/"); await p.waitForTimeout(300); check((await p.locator("dialog[open]").count()) === 0, "mobile menu closes"); check(await p.locator(".tabbar [aria-current=page]", { hasText: "Centres" }).isVisible(), "quick access bar"); await p.setViewportSize({ width: 844, height: 390 }); check(!(await p.locator(".tabbar").isVisible()), "no quick access bar sideways"); await p.close();
 }
 
 let visits = 0;

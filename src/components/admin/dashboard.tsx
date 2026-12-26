@@ -45,18 +45,18 @@ export function Dashboard({ me, access }: { me: Profile; access: Access }) {
   return (
     <div>
       <h1 className="text-3xl font-bold sm:text-4xl">{t("Bonjour")} {me.full_name}</h1>
-      <div className="my-6 flex flex-wrap gap-3">{quick.map(([h, l, Icon]) => <a key={h} href={`#${h}`} className="btn-line"><Icon className="size-4 text-brick" aria-hidden />{l}</a>)}</div>
+      <div className="my-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">{quick.map(([h, l, Icon]) => <a key={h} href={`#${h}`} className="btn-line max-sm:min-h-14 max-sm:justify-start max-sm:px-3 max-sm:text-start max-sm:leading-tight"><Icon className="size-4 text-brick" aria-hidden />{l}</a>)}</div>
       <Notice error={history.error} />
       {admin && !access.login_code && <a href="#/security" className="lift mb-8 flex items-center gap-4 rounded-2xl border border-brick/40 bg-brick-soft p-5 text-ink"><ShieldAlert className="size-7 shrink-0 text-brick" aria-hidden /><span><strong className="block font-display text-lg">{t("Protégez l’administration et activez les réponses par e-mail")}</strong>{t("Connectez une messagerie : quelques minutes suffisent.")}</span></a>}
       {admin && <section className="mb-8"><h2 className="mb-3 text-xl font-semibold">{t("À traiter")}</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{INBOXES.map((i) => <li key={i.table}><a href={`#/${i.table}`} className={`lift block h-full rounded-2xl p-5 ${n[i.table] && i.status ? "bg-brick text-white" : "tile"}`}><span className={`block font-display text-4xl font-bold ${n[i.table] && i.status ? "" : "text-ink"}`}>{n[i.table] ?? "…"}</span><span className="font-medium">{t(i.title)}</span></a></li>)}</ul></section>}
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">{INBOXES.map((i) => <li key={i.table}><a href={`#/${i.table}`} className={`lift block h-full rounded-2xl p-4 sm:p-5 ${n[i.table] && i.status ? "bg-brick text-white" : "tile"}`}><span className={`block font-display text-4xl font-bold ${n[i.table] && i.status ? "" : "text-ink"}`}>{n[i.table] ?? "…"}</span><span className="font-medium">{t(i.title)}</span></a></li>)}</ul></section>}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className="tile p-5 sm:p-7"><h2 className="mb-4 text-xl font-semibold">{t("Traductions")}</h2>
           <ul className="space-y-4">{LANG_CODES.filter((l) => l !== "fr").map((l) => {
             const p = tr && tr.all ? Math.floor(((tr.all - tr.left[l]) / tr.all) * 100) : 0;
             return <li key={l}><div className="mb-1.5 flex justify-between gap-3 text-ink"><span className="font-medium">{LANGS[l].name}</span><span className="text-sm">{!tr ? "…" : tr.left[l] ? t("{p} %, reste {n}", { p, n: tr.left[l] }) : t("Complet")}</span></div><div className="h-2 overflow-hidden rounded-full bg-sky"><div className="h-full rounded-full bg-blue transition-[width] duration-1000" style={{ width: `${p}%` }} /></div></li>;
           })}</ul></section>
-        <section className="tile p-5 sm:p-7"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-semibold">{t("Dernières modifications")}</h2><a href="#/history" className="link">{t("Historique")}</a></div>
+        <section className="tile p-5 sm:p-7"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-semibold">{t("Dernières modifications")}</h2><a href="#/history" className="link inline-flex min-h-11 items-center">{t("Historique")}</a></div>
           {history.rows && !history.rows.length && <p>{t("Aucune modification pour le moment.")}</p>}
           <ul className="divide-y divide-line">{history.rows?.map((c) => <li key={c.id} className="py-2.5"><p className="truncate font-medium text-ink">{describe(c, t, lang)}</p><p className="text-sm">{t(ACTIONS[c.action])}{comma(lang)}{c.user_name ?? "?"}{comma(lang)}{formatDate(c.created_at, lang, { dateStyle: "medium", timeStyle: "short", timeZone: undefined })}</p></li>)}</ul></section>
       </div>

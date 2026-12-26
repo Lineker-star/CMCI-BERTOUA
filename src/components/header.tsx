@@ -64,8 +64,8 @@ export function Header() {
       </div>
       <span ref={bar} aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-brick rtl:origin-right" />
 
-      <dialog ref={dialog} onClose={() => setOpen(false)} onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)} aria-label={t("Menu")} className="sheet m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 text-body xl:hidden">
-        <div className="wrap flex h-18 items-center justify-between border-b border-line">
+      <dialog ref={dialog} onClose={() => setOpen(false)} onClick={(e) => (e.target === dialog.current || (e.target as HTMLElement).closest("a")) && setOpen(false)} aria-label={t("Menu")} className="sheet m-0 ms-auto h-dvh max-h-none w-full max-w-none overscroll-contain bg-white p-0 text-body backdrop:bg-night/60 backdrop:backdrop-blur-sm sm:w-[460px] sm:rounded-s-3xl xl:hidden">
+        <div className="wrap sticky top-0 z-10 flex h-18 items-center justify-between border-b border-line bg-white">
           <span className="font-display text-lg font-bold text-ink">{t("Menu")}</span>
           <button type="button" onClick={() => setOpen(false)} aria-label={t("Fermer le menu")} className="grid size-11 place-items-center rounded-lg text-ink hover:bg-sky"><X className="size-6" /></button>
         </div>
@@ -82,7 +82,7 @@ export function Header() {
               </li>
             ))}
           </ul>
-          <div className="my-6 grid gap-3 sm:grid-cols-2"><L href="/nous-rejoindre/" className="btn-brick">{t("Nous rejoindre")}</L><L href={account.href} className="btn-line">{account.label}</L></div>
+          <div className="my-6 grid grid-cols-2 gap-3"><L href="/nous-rejoindre/" className="btn-brick">{t("Nous rejoindre")}</L><L href={account.href} className="btn-line">{account.label}</L></div>
           <LanguageMenu inline />
         </nav>
       </dialog>

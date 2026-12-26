@@ -1,5 +1,5 @@
 "use client";
-import { CalendarClock, ExternalLink } from "lucide-react";
+import { CalendarClock, ExternalLink, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { LANGS, LANG_CODES, localizeRow, type Lang } from "@/lib/i18n";
 import type { Advert, Post } from "@/lib/types";
@@ -10,6 +10,7 @@ import { ShareButtons } from "../share";
 import { Empty } from "../ui";
 import { fromForm, toForm, useRows } from "./db";
 import type { Resource, Row } from "./config";
+import { iconBtn } from "./fields";
 import { Head, Notice } from "./shell";
 
 /** After publishing: the link and a text ready for each network. */
@@ -43,10 +44,10 @@ export function SharePost({ id }: { id: string }) {
 
 /** The advert as visitors will see it, updated while typing. */
 export function AdvertPreview({ r, v, lang }: { r: Resource; v: Record<string, unknown>; lang: Lang }) {
-  const { t } = useI18n(), ad = localizeRow({ ...v, ...fromForm(v, r.fields) } as unknown as Advert, lang);
+  const { t } = useI18n(), [phone, setPhone] = useState(() => innerWidth < 768), ad = localizeRow({ ...v, ...fromForm(v, r.fields) } as unknown as Advert, lang);
   return (
-    <section className="mb-6"><h2 className="mb-3 text-xl font-semibold">{t("Aperçu")}</h2>
-      <div inert lang={lang} dir={LANGS[lang].dir} className={`rounded-2xl bg-line/60 p-4 sm:p-8 ${ad.kind === "card" ? "grid justify-items-end" : ""}`}><div className={ad.kind === "card" ? "w-full max-w-96" : "mx-auto max-w-[920px]"}><AdvertView ad={{ ...ad, title: ad.title || t("Titre"), kind: ad.kind ?? "popup", theme: ad.theme ?? "night" }} /></div></div>
+    <section className="mb-6"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-semibold">{t("Aperçu")}</h2><div className="flex gap-1">{([[false, Monitor, t("Ordinateur")], [true, Smartphone, t("Téléphone")]] as const).map(([v, Icon, l]) => <button key={l} type="button" aria-pressed={phone === v} aria-label={l} title={l} onClick={() => setPhone(v)} className={`${iconBtn} aria-pressed:bg-blue aria-pressed:text-white`}><Icon className="size-5" /></button>)}</div></div>
+      <div inert lang={lang} dir={LANGS[lang].dir} className={`rounded-2xl bg-line/60 p-3 sm:p-8 ${ad.kind === "card" ? "grid justify-items-end" : ""}`}><div className={ad.kind === "card" ? "w-full max-w-96" : `mx-auto overflow-hidden rounded-3xl transition-[max-width] duration-500 ease-soft ${phone ? "max-w-[390px]" : ad.kind === "bar" || ad.image_url ? "max-w-[980px]" : "max-w-[620px]"}`}><AdvertView ad={{ ...ad, title: ad.title || t("Titre"), kind: ad.kind ?? "popup", theme: ad.theme ?? "night" }} /></div></div>
     </section>
   );
 }

@@ -28,7 +28,7 @@ export function HeroSlider({ slides, showNext }: { slides: Slide[]; showNext: bo
   if (!n) return null;
   const move = (d: number) => setI((at + d + n) % n);
   return (
-    <section aria-roledescription="carousel" aria-label={t("À la une")} className="hero-top relative isolate flex min-h-svh flex-col overflow-hidden bg-night text-white"
+    <section aria-roledescription="carousel" aria-label={t("À la une")} className="hero-top hero-full relative isolate flex flex-col overflow-hidden bg-night text-white"
       onFocus={() => setHover(true)} onBlur={() => setHover(false)}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { const d = (e.changedTouches[0].clientX - touch.current) * (isRtl(lang) ? -1 : 1); if (Math.abs(d) > 60) move(d < 0 ? 1 : -1); }}>
@@ -44,7 +44,7 @@ export function HeroSlider({ slides, showNext }: { slides: Slide[]; showNext: bo
             return (
               <div key={k} data-on={on} aria-hidden={!on} inert={!on} className="slide-text [grid-area:1/1]">
                 <Tag className="display max-w-5xl text-white">{on ? <Words key={at} text={s.title ?? ""} /> : s.title}</Tag>
-                {s.text && <p className="late mt-6 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{s.text}</p>}
+                {s.text && <p className="late mt-5 max-w-2xl text-[1.05rem] leading-relaxed text-white/90 sm:mt-6 sm:text-xl">{s.text}</p>}
                 <div className="late late-2 mt-8 flex flex-wrap gap-3">
                   {s.button && <L href={s.href} className="btn-brick btn-lg">{s.button}</L>}
                   {s.button2 && <L href={s.href2} className="btn-glass btn-lg">{s.button2}</L>}
@@ -73,11 +73,11 @@ export function HeroSlider({ slides, showNext }: { slides: Slide[]; showNext: bo
 
 export function PageHero({ title, text, image, position, showNext }: { title: string; text?: string; image?: string; position?: string; showNext?: boolean }) {
   return (
-    <section className="hero-top relative isolate overflow-hidden bg-night text-white">
+    <section className="hero-top page-hero relative isolate overflow-hidden bg-night text-white">
       {image && <div className="parallax absolute inset-0 -z-20"><Photo src={image} alt="" priority sizes="100vw" className="kenburns h-full w-full" style={{ objectPosition: focus(position) }} /></div>}
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-night/90 via-night/45 to-transparent rtl:bg-gradient-to-l" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night/80 to-transparent" />
-      <div className="wrap flex min-h-[440px] flex-col justify-end pb-14 pt-36 sm:min-h-[540px] sm:pb-20">
+      <div className="wrap flex min-h-[400px] flex-col justify-end pb-12 pt-32 sm:min-h-[540px] sm:pb-20">
         <h1 className="display-2 max-w-4xl text-white"><Words text={title} /></h1>
         {text && <p className="late mt-6 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{text}</p>}
         {showNext && <div className="late late-2 mt-8 max-w-3xl"><NextProgram /></div>}

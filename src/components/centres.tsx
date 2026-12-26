@@ -10,6 +10,7 @@ import { useI18n, useLive } from "./providers";
 import { Empty } from "./ui";
 
 const COLORS = { main: "#a9452a", local: "#0a4fa3", mission: "#0c1c36" };
+const FIRST = 8; // on phones and tablets; the wide layout has its own scroll
 const directions = (c: Centre) => `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
 
 export function CentresExplorer() {
@@ -18,7 +19,7 @@ export function CentresExplorer() {
   const [type, setType] = useState("");
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   const [geo, setGeo] = useState("");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(""), [limit, setLimit] = useState(FIRST);
   const box = useRef<HTMLDivElement>(null);
   const lib = useRef<{ L: typeof import("leaflet"); map: LMap; layer: LayerGroup } | null>(null);
   const markers = useRef(new Map<string, Marker>());
@@ -87,12 +88,12 @@ export function CentresExplorer() {
         <p role="status">{t("Centres affichés : {n}", { n: shown.length })}. {geo}</p>
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-        <div ref={box} role="region" aria-label={t("Carte des centres")} className="h-[420px] overflow-hidden rounded-2xl border border-line bg-sky lg:sticky lg:top-24 lg:h-[640px]" />
+        <div ref={box} role="region" aria-label={t("Carte des centres")} className="h-[min(420px,55svh)] overflow-hidden rounded-2xl border border-line bg-sky lg:sticky lg:top-24 lg:h-[640px]" />
         <div className="lg:h-[640px] lg:overflow-y-auto lg:pe-1">
           {!shown.length && <Empty>{t("Aucun centre trouvé. Vérifiez l’orthographe ou élargissez la recherche.")}</Empty>}
-          <ul className="space-y-3">
-            {shown.map((c) => (
-              <li key={c.slug} className={`tile p-4 transition-[background-color,border-color,box-shadow] hover:shadow-lg hover:shadow-ink/10 ${selected === c.slug ? "border-blue bg-sky" : ""}`}>
+          <ul className="grid gap-3 sm:max-lg:grid-cols-2">
+            {shown.map((c, i) => (
+              <li key={c.slug} className={`tile p-4 ${i >= limit ? "max-lg:hidden" : ""} transition-[background-color,border-color,box-shadow] hover:shadow-lg hover:shadow-ink/10 ${selected === c.slug ? "border-blue bg-sky" : ""}`}>
                 <button type="button" onClick={() => focus(c)} className="w-full text-start">
                   <span className="flex items-center gap-2 text-sm"><span className="size-2.5 rounded-full" style={{ background: COLORS[c.type] }} aria-hidden />{t(label("centres", c.type))}</span>
                   <span className="mt-1 block font-display text-lg font-semibold leading-snug text-ink">{c.name}</span>
@@ -106,6 +107,7 @@ export function CentresExplorer() {
               </li>
             ))}
           </ul>
+          {shown.length > limit && <button type="button" onClick={() => setLimit(limit + 16)} className="btn-line mt-5 w-full lg:hidden">{t("Voir plus de centres ({n})", { n: shown.length - limit })}</button>}
         </div>
       </div>
     </div>

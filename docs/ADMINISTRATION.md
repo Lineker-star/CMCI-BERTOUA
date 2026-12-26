@@ -39,3 +39,9 @@ Les onglets Français, English, Español, العربية, 中文 et 한국어 en
 - Les pages d’origine se masquent, mais ne se suppriment pas.
 - Les moteurs de recherche voient les changements après la reconstruction de la nuit.
 - Les dons sont des promesses confirmées par le bureau ; aucun paiement n’a lieu en ligne.
+
+## Affichage des publicités
+
+Sur téléphone, la fenêtre s’ouvre en bas de l’écran et se ferme d’un glissement du doigt ; ailleurs, elle s’ouvre au centre. L’affiche est chargée avant l’ouverture et s’agrandit d’un toucher. Un lien sans texte de bouton affiche « En savoir plus ». L’aperçu montre les deux formats.
+
+La barre d’accès rapide des téléphones (Accueil, Programmes, Sermons, Centres, Prière) suit les menus : une page retirée de tous les menus n’y figure plus.

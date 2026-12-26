@@ -234,5 +234,13 @@
   "Le serveur ne peut pas enregistrer ces réglages. Contactez votre hébergeur.": "لا يستطيع الخادم حفظ هذه الإعدادات. اتصل بشركة الاستضافة.",
   "La base de données n’est pas à jour : exécutez les dernières migrations dans Supabase.": "قاعدة البيانات غير محدّثة: نفّذ آخر الترحيلات في Supabase.",
   "Vérifiez les champs : une valeur manque ou n’est pas valide.": "تحقق من الحقول: هناك قيمة ناقصة أو غير صالحة.",
-  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "لم يستجب خادم الإرسال. حاول مرة أخرى بعد قليل."
+  "Le serveur d’envoi n’a pas répondu. Réessayez dans un instant.": "لم يستجب خادم الإرسال. حاول مرة أخرى بعد قليل.",
+  "Accès rapide": "وصول سريع",
+  "Agrandir l’affiche": "تكبير الملصق",
+  "Voir plus de centres ({n})": "عرض المزيد من المراكز ({n})",
+  "En savoir plus": "اعرف المزيد",
+  "Accueil": "الرئيسية",
+  "Programmes": "البرامج",
+  "Sermons": "العظات",
+  "Centres": "المراكز"
 }

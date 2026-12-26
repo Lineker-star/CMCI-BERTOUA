@@ -36,7 +36,7 @@ function Buttons({ c, dark, second = "btn-line" }: { c: Item; dark?: boolean; se
 function Shell({ c, children, wide }: { c: C; children: ReactNode; wide?: boolean }) {
   const dark = isDark(c.background);
   return (
-    <section className={`${BG[c.background] ?? BG.white} py-16 sm:py-24`}>
+    <section className={`${BG[c.background] ?? BG.white} py-14 sm:py-20 lg:py-24`}>
       {(c.title || c.text || c.button) && (
         <Reveal className="wrap mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div className="max-w-3xl">{c.title && <h2 className={`h2 ${dark ? "text-white" : ""}`}>{c.title}</h2>}{c.text && <p className="mt-4 max-w-2xl text-lg leading-relaxed">{c.text}</p>}</div>
@@ -50,9 +50,9 @@ function Shell({ c, children, wide }: { c: C; children: ReactNode; wide?: boolea
 
 function TextBlock({ c }: { c: C }) {
   const dark = isDark(c.background);
-  if (c.layout === "column") return <section className={`${BG[c.background] ?? BG.white} py-16 sm:py-24`}><div className="wrap max-w-3xl">{c.title && <h2 className="h2 mb-6">{c.title}</h2>}<RichText text={c.body ?? ""} /><Buttons c={c} dark={dark} /></div></section>;
+  if (c.layout === "column") return <section className={`${BG[c.background] ?? BG.white} py-14 sm:py-20 lg:py-24`}><div className="wrap max-w-3xl">{c.title && <h2 className="h2 mb-6">{c.title}</h2>}<RichText text={c.body ?? ""} /><Buttons c={c} dark={dark} /></div></section>;
   return (
-    <section className={`${BG[c.background] ?? BG.white} py-16 sm:py-24`}>
+    <section className={`${BG[c.background] ?? BG.white} py-14 sm:py-20 lg:py-24`}>
       <div className="wrap grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
         <Reveal effect="start"><h2 className={`h2 lg:sticky lg:top-28 ${dark ? "text-white" : ""}`}>{c.title}</h2></Reveal>
         <Reveal delay={120}><RichText text={c.body ?? ""} className="text-lg sm:text-xl" /><Buttons c={c} dark={dark} /></Reveal>
@@ -64,9 +64,9 @@ function TextBlock({ c }: { c: C }) {
 function Split({ c }: { c: C }) {
   const dark = isDark(c.background), end = c.side === "end";
   return (
-    <section className={`${BG[c.background] ?? BG.white} py-16 sm:py-24`}>
+    <section className={`${BG[c.background] ?? BG.white} py-14 sm:py-20 lg:py-24`}>
       <div className={`wrap grid items-center gap-10 lg:gap-16 ${!c.image ? "" : end ? "lg:grid-cols-[7fr_5fr]" : "lg:grid-cols-[5fr_7fr]"}`}>
-        {c.image && <Reveal effect="clip" className={`float overflow-hidden rounded-2xl ${end ? "lg:order-2" : ""}`}><Photo src={c.image} alt="" className={`aspect-[4/5] max-h-[620px] w-full ${c.position === "top" ? "object-top" : ""}`} /></Reveal>}
+        {c.image && <Reveal effect="clip" className={`float overflow-hidden rounded-2xl ${end ? "lg:order-2" : ""}`}><Photo src={c.image} alt="" className={`aspect-[4/5] max-h-[620px] w-full ${c.position === "top" ? "object-top" : ""} max-sm:aspect-square`} /></Reveal>}
         <Reveal delay={150}>
           {c.title && <h2 className={c.quote ? `text-xl font-semibold ${dark ? "text-white" : "text-brick"}` : `h2 ${dark ? "text-white" : ""}`}>{c.title}</h2>}
           {c.quote && <blockquote className={`mt-5 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl ${dark ? "text-white" : "text-ink"}`}>{c.quote}</blockquote>}
@@ -115,7 +115,7 @@ function Cards({ c }: { c: C }) {
   );
 }
 function CardLink({ href, children }: { href?: string; children: ReactNode }) {
-  const cls = "group relative isolate flex h-[380px] flex-col justify-end overflow-hidden rounded-2xl bg-night p-6 sm:h-[440px]";
+  const cls = "group relative isolate flex h-[270px] flex-col justify-end overflow-hidden rounded-2xl bg-night p-6 sm:h-[440px]";
   return href ? <L href={href} className={cls}>{children}</L> : <div className={cls}>{children}</div>;
 }
 
@@ -161,7 +161,7 @@ function People({ c }: { c: C }) {
 
 function Faq({ c }: { c: C }) {
   return (
-    <section className={`${BG[c.background] ?? BG.white} py-16 sm:py-24`}>
+    <section className={`${BG[c.background] ?? BG.white} py-14 sm:py-20 lg:py-24`}>
       <div className="wrap grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <Reveal><h2 className={`h2 ${isDark(c.background) ? "text-white" : ""}`}>{c.title}</h2></Reveal>
         <Reveal delay={120} className="space-y-3">
@@ -233,7 +233,7 @@ function Departments({ c }: { c: C }) {
 function FormBlock({ c }: { c: C }) {
   const s = useSettings(), { t } = useI18n();
   return (
-    <section className="wrap grid gap-10 py-16 sm:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
+    <section className="wrap grid gap-10 py-14 sm:py-20 lg:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
       <Reveal effect="start">
         <div className="space-y-6 lg:sticky lg:top-28">
           {c.title && <h2 className="h2">{c.title}</h2>}
@@ -252,7 +252,7 @@ function FormBlock({ c }: { c: C }) {
 function ContactInfo({ c }: { c: C }) {
   const s = useSettings(), { t } = useI18n(), icon = "mt-1 size-5 shrink-0 text-brick";
   return (
-    <section className="bg-paper py-16 sm:py-24">
+    <section className="bg-paper py-14 sm:py-20 lg:py-24">
       <div className="wrap grid items-center gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <Reveal>
           <h2 className="h2 mb-6">{c.title}</h2>
