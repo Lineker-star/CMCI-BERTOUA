@@ -308,7 +308,6 @@
   "Nouvelle publicité": "新建广告",
   "jusqu’au {date}": "截至 {date}",
   "Forme": "形式",
-  "Une affiche d’événement s’affiche en entier dans la fenêtre.": "活动海报会在弹窗中完整显示。",
   "Couleur": "颜色",
   "Page où elle apparaît": "显示的页面",
   "Vide : tout de suite.": "留空：立即开始。",
@@ -395,5 +394,9 @@
   "La même adresse": "同一地址",
   "Vérification…": "正在验证…",
   "Vérifier et enregistrer": "验证并保存",
-  "Activer la vérification en deux étapes": "启用两步验证"
+  "Activer la vérification en deux étapes": "启用两步验证",
+  "Affiche ou photo": "海报或照片",
+  "Une affiche par langue : passez d’une langue à l’autre en haut de la page pour ajouter chacune.": "每种语言一张海报：在页面顶部切换语言，逐一添加。",
+  "Photo sans texte : la montrer dans toutes les langues": "无文字照片：在所有语言中显示",
+  "Sans titre en {language}, cette publicité n’apparaît pas pour les visiteurs de cette langue.": "没有{language}标题时，该语言的访客不会看到此广告。"
 }

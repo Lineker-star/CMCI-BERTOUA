@@ -40,7 +40,7 @@ Then **Actions > Pipeline > Run workflow**.
 **Migrations run by hand.** The first time only, put the numbers of the files you already ran in the "Migrations already run by hand" box, otherwise the pipeline tries to create the same tables again and stops:
 
 ```
-20261225000001 20261225000002 20261226000001 20261226000002 20261227000001 20261227000002
+20261225000001 20261225000002 20261226000001 20261226000002 20261227000001 20261227000002 20261227000003
 ```
 
 ## 4. First administrator

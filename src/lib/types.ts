@@ -9,7 +9,7 @@ export type Sermon = Base & Translated & { title: string; speaker: string; summa
 export type Post = Base & Translated & { title: string; excerpt: string | null; body: string; category: string; image_url: string | null; published_on: string; author?: string | null; publish_at?: string | null };
 export type GalleryItem = Base & Translated & { image_url: string; caption: string; category: string; sort_order: number };
 export type Setting = Base & Translated & { label: string; value: string };
-export type Advert = Base & Translated & { kind: "popup" | "card" | "bar"; title: string; body: string | null; image_url: string | null; cta_label: string | null; cta_href: string | null; theme: string; page: string | null; starts_at: string | null; ends_at: string | null; delay_s: number; frequency: string; sort_order: number; updated_at?: string };
+export type Advert = Base & Translated & { kind: "popup" | "card" | "bar"; title: string; body: string | null; image_url: string | null; image_shared?: boolean; cta_label: string | null; cta_href: string | null; theme: string; page: string | null; starts_at: string | null; ends_at: string | null; delay_s: number; frequency: string; sort_order: number; updated_at?: string };
 export type Page = Base & { title: I18nText; description: I18nText; image_url: string | null; sort_order: number; is_system: boolean };
 export type Section = Base & { page: string; type: string; content: Record<string, unknown>; sort_order: number };
 export type NavItem = Base & { location: "header" | "footer_1" | "footer_2"; parent: string | null; label: I18nText; href: string; sort_order: number };
@@ -25,5 +25,5 @@ export type CollectionName = keyof Collections;
 /** Columns that exist in every language. */
 export const TRANSLATED: Partial<Record<CollectionName, string[]>> = {
   centres: ["name", "pastor", "locality", "address"], departments: ["name", "description"], programs: ["title", "description", "location"], events: ["title", "description", "location"],
-  sermons: ["title", "speaker", "summary"], posts: ["title", "excerpt", "body"], gallery_items: ["caption"], site_settings: ["value"], adverts: ["title", "body", "cta_label"],
+  sermons: ["title", "speaker", "summary"], posts: ["title", "excerpt", "body"], gallery_items: ["caption"], site_settings: ["value"], adverts: ["title", "body", "cta_label", "image_url"],
 };

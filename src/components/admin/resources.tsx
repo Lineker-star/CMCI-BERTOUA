@@ -46,6 +46,7 @@ export function ResourceList({ r }: { r: Resource }) {
   }
   const name = (x: Row) => String(localizeRow(x, lang)[r.primary]);
   const shown = rows?.filter((x) => matches(q, name(x), String(x[r.primary]), r.secondary(x, t, lang)));
+  const picture = (x: Row) => [x.image_url, ...Object.values((x.translations ?? {}) as Record<string, { image_url?: string }>).map((v) => v.image_url)].find((u) => typeof u === "string" && u) as string ?? "";
   const gaps = (x: Row) => LANG_CODES.filter((l) => missing(r.fields, toForm(x, r.fields), l) > 0);
   return (
     <div>
@@ -62,7 +63,7 @@ export function ResourceList({ r }: { r: Resource }) {
           {(x, _i, handle) => (
             <div className={`tile flex items-center p-2 max-sm:flex-wrap max-sm:justify-end sm:gap-3 sm:pe-3 ${x.is_published === false ? "opacity-65" : ""}`}>
               {handle && <span className="max-sm:me-auto">{handle}</span>}
-              {typeof x.image_url === "string" && x.image_url && <img src={x.image_url.startsWith("/images/") ? x.image_url.replace(".webp", "-sm.webp") : x.image_url} alt="" loading="lazy" className="hidden size-14 shrink-0 rounded-lg object-cover sm:block" />}
+              {picture(x) && <img src={picture(x).startsWith("/images/") ? picture(x).replace(".webp", "-sm.webp") : picture(x)} alt="" loading="lazy" className="hidden size-14 shrink-0 rounded-lg object-cover sm:block" />}
               <a href={`#/${r.table}/${x.id}`} className="min-w-0 flex-1 px-2 py-1.5 hover:text-blue max-sm:order-first max-sm:basis-full"><span className="font-medium text-ink max-sm:line-clamp-2 sm:block sm:truncate">{name(x)}</span><span className="block truncate text-sm">{r.secondary(localizeRow(x, lang), t, lang)}</span></a>
               {stats[x.id] && <span className="text-sm max-sm:me-auto max-sm:px-2">{t("{v} vues, {c} clics", { v: stats[x.id].views, c: stats[x.id].clicks })}</span>}
               {r.table === "posts" && x.is_published !== false && <a href={`#/share/${x.id}`} aria-label={t("Partager {name}", { name: name(x) })} title={t("Partager")} className={`${iconBtn} text-blue`}><Share2 className="size-5" /></a>}

@@ -308,7 +308,6 @@
   "Nouvelle publicité": "새 광고",
   "jusqu’au {date}": "{date}까지",
   "Forme": "형식",
-  "Une affiche d’événement s’affiche en entier dans la fenêtre.": "행사 포스터는 창에 전체가 표시됩니다.",
   "Couleur": "색상",
   "Page où elle apparaît": "표시할 페이지",
   "Vide : tout de suite.": "비워 두면 바로 시작합니다.",
@@ -395,5 +394,9 @@
   "La même adresse": "같은 주소",
   "Vérification…": "확인 중…",
   "Vérifier et enregistrer": "확인 후 저장",
-  "Activer la vérification en deux étapes": "2단계 인증 켜기"
+  "Activer la vérification en deux étapes": "2단계 인증 켜기",
+  "Affiche ou photo": "포스터 또는 사진",
+  "Une affiche par langue : passez d’une langue à l’autre en haut de la page pour ajouter chacune.": "언어마다 포스터 하나: 페이지 위쪽에서 언어를 바꿔 각각 추가하세요.",
+  "Photo sans texte : la montrer dans toutes les langues": "글자가 없는 사진: 모든 언어에서 표시",
+  "Sans titre en {language}, cette publicité n’apparaît pas pour les visiteurs de cette langue.": "{language} 제목이 없으면 해당 언어 방문자에게 이 광고가 표시되지 않습니다."
 }

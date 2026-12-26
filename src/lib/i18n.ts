@@ -42,6 +42,14 @@ export function localizeRow<T extends object>(row: T, lang: Lang): T {
   return out as T;
 }
 
+/** An advert in one language, or null when it is not written in it: visitors never meet another language than theirs. */
+export function advertIn<T extends { title: string; body: string | null; cta_label: string | null; image_url: string | null; image_shared?: boolean }>(ad: T, lang: Lang): T | null {
+  if (lang === "fr") return ad;
+  const own = (ad as { translations?: Partial<Record<Lang, Partial<Record<"title" | "body" | "cta_label" | "image_url", string>>>> }).translations?.[lang];
+  if (!own?.title) return null;
+  return { ...ad, title: own.title, body: own.body || null, cta_label: own.cta_label || null, image_url: own.image_url || (ad.image_shared === false ? null : ad.image_url) };
+}
+
 /** Marks a French text for translation without translating it on the spot. */
 export const m = (s: string) => s;
 export type T = (text: string, vars?: Record<string, string | number>) => string;

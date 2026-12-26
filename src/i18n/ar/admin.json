@@ -308,7 +308,6 @@
   "Nouvelle publicité": "إعلان جديد",
   "jusqu’au {date}": "حتى {date}",
   "Forme": "الشكل",
-  "Une affiche d’événement s’affiche en entier dans la fenêtre.": "يظهر ملصق الفعالية كاملًا في النافذة.",
   "Couleur": "اللون",
   "Page où elle apparaît": "الصفحة التي يظهر فيها",
   "Vide : tout de suite.": "فارغ: فورًا.",
@@ -395,5 +394,9 @@
   "La même adresse": "العنوان نفسه",
   "Vérification…": "جارٍ التحقق…",
   "Vérifier et enregistrer": "تحقق واحفظ",
-  "Activer la vérification en deux étapes": "تفعيل التحقق بخطوتين"
+  "Activer la vérification en deux étapes": "تفعيل التحقق بخطوتين",
+  "Affiche ou photo": "ملصق أو صورة",
+  "Une affiche par langue : passez d’une langue à l’autre en haut de la page pour ajouter chacune.": "ملصق لكل لغة: بدّل اللغة في أعلى الصفحة لإضافة كل واحد.",
+  "Photo sans texte : la montrer dans toutes les langues": "صورة بلا نص: عرضها في جميع اللغات",
+  "Sans titre en {language}, cette publicité n’apparaît pas pour les visiteurs de cette langue.": "من دون عنوان بلغة {language}، لا يظهر هذا الإعلان لزوار هذه اللغة."
 }

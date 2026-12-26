@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seed, seedRows } from "../src/lib/content";
 import { countdown, nextProgram, toIcs, weekBars } from "../src/lib/schedule";
 import { BLOCKS } from "../src/lib/blocks";
-import { LANG_CODES, href, localizeRow, pick, resolve, trim } from "../src/lib/i18n";
+import { LANG_CODES, href, localizeRow, pick, resolve, trim, advertIn } from "../src/lib/i18n";
 import { RESERVED, seedNav, seedPages, seedSections } from "../src/lib/pages";
 import { dayName, distanceKm, plain, readingTime, matches, slugify, toCsv, youtubeId } from "../src/lib/utils";
 
@@ -87,6 +87,14 @@ describe("languages", () => {
     expect(resolve(trim(content, "ar"), "ar")).toEqual({ title: "Un", button: "Go", button2: "" });
     expect(trim({ translations: { en: { title: "One" }, es: { title: "Uno" } } }, "es")).toEqual({ translations: { es: { title: "Uno" } } });
     expect(trim({ translations: { en: { title: "One" } } }, "ar")).toEqual({ translations: {} });
+  });
+  it("shows an advert only in the languages it is written in, with their own poster", () => {
+    const ad = { title: "Fête", body: "Venez", cta_label: "Voir", image_url: "/fr.webp", image_shared: false, translations: { en: { title: "Feast", image_url: "/en.webp" }, ko: { title: "축제" }, es: { body: "Vengan" } } };
+    expect(advertIn(ad, "fr")).toMatchObject({ title: "Fête", image_url: "/fr.webp" });
+    expect(advertIn(ad, "en")).toMatchObject({ title: "Feast", body: null, cta_label: null, image_url: "/en.webp" });
+    expect(advertIn(ad, "ko")).toMatchObject({ title: "축제", image_url: null });
+    expect(advertIn({ ...ad, image_shared: true }, "ko")).toMatchObject({ image_url: "/fr.webp" });
+    expect([advertIn(ad, "es"), advertIn(ad, "ar")]).toEqual([null, null]);
   });
   it("localises a row field by field", () => {
     const row = { title: "Culte", description: "Louange", translations: { en: { title: "Service", description: "" } } };

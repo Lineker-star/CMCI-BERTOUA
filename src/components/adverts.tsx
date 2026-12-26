@@ -2,9 +2,10 @@
 import { Maximize2, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { advertIn } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 import type { Advert } from "@/lib/types";
-import { L, useI18n, useLive } from "./providers";
+import { L, useI18n, useRaw } from "./providers";
 
 const THEMES: Record<string, [box: string, button: string, quiet: string]> = {
   night: ["bg-night text-white/85", "btn-brick", "text-white hover:bg-white/15"], blue: ["bg-blue text-white/90", "btn-white", "text-white hover:bg-white/15"],
@@ -96,7 +97,8 @@ function useSwipe(ref: RefObject<HTMLElement | null>, axis: "x" | "y", dismiss: 
 
 /** Shows at most one pop-up, one card and one bar at a time, at the pace chosen in the admin. */
 export function Adverts() {
-  const rows = useLive("adverts"), path = usePathname().replace(/^\/[a-z]{2}(?=\/)/, "") || "/";
+  const { lang } = useI18n(), raw = useRaw("adverts"), rows = useMemo(() => raw.map((a) => advertIn(a, lang)).filter((a) => a !== null), [raw, lang]);
+  const path = usePathname().replace(/^\/[a-z]{2}(?=\/)/, "") || "/";
   const [now, setNow] = useState(0), [ready, setReady] = useState<Record<string, "full" | "text">>({}), [closed, setClosed] = useState<Record<string, true>>({});
   const quiet = /^\/(connexion|espace)\//.test(path);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the visitor's date and memory are unknown at build time

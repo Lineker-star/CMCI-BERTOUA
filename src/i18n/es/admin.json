@@ -308,7 +308,6 @@
   "Nouvelle publicité": "Nuevo anuncio",
   "jusqu’au {date}": "hasta el {date}",
   "Forme": "Formato",
-  "Une affiche d’événement s’affiche en entier dans la fenêtre.": "El cartel de un evento se muestra entero en la ventana.",
   "Couleur": "Color",
   "Page où elle apparaît": "Página donde aparece",
   "Vide : tout de suite.": "Vacío: de inmediato.",
@@ -395,5 +394,9 @@
   "La même adresse": "La misma dirección",
   "Vérification…": "Comprobando…",
   "Vérifier et enregistrer": "Comprobar y guardar",
-  "Activer la vérification en deux étapes": "Activar la verificación en dos pasos"
+  "Activer la vérification en deux étapes": "Activar la verificación en dos pasos",
+  "Affiche ou photo": "Cartel o foto",
+  "Une affiche par langue : passez d’une langue à l’autre en haut de la page pour ajouter chacune.": "Un cartel por idioma: cambie de idioma en la parte superior de la página para añadir cada uno.",
+  "Photo sans texte : la montrer dans toutes les langues": "Foto sin texto: mostrarla en todos los idiomas",
+  "Sans titre en {language}, cette publicité n’apparaît pas pour les visiteurs de cette langue.": "Sin título en {language}, este anuncio no se muestra a los visitantes de ese idioma."
 }

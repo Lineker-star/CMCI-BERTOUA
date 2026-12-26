@@ -1,7 +1,7 @@
 "use client";
 import { CalendarClock, ExternalLink, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
-import { LANGS, LANG_CODES, localizeRow, type Lang } from "@/lib/i18n";
+import { LANGS, LANG_CODES, advertIn, localizeRow, type Lang } from "@/lib/i18n";
 import type { Advert, Post } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { AdvertView } from "../adverts";
@@ -44,10 +44,11 @@ export function SharePost({ id }: { id: string }) {
 
 /** The advert as visitors will see it, updated while typing. */
 export function AdvertPreview({ r, v, lang }: { r: Resource; v: Record<string, unknown>; lang: Lang }) {
-  const { t } = useI18n(), [phone, setPhone] = useState(() => innerWidth < 768), ad = localizeRow({ ...v, ...fromForm(v, r.fields) } as unknown as Advert, lang);
+  const { t } = useI18n(), [phone, setPhone] = useState(() => innerWidth < 768), form = { ...v, ...fromForm(v, r.fields) } as unknown as Advert, ad = advertIn(form, lang);
+  const name = LANGS[lang].name;
   return (
     <section className="mb-6"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-semibold">{t("Aperçu")}</h2><div className="flex gap-1">{([[false, Monitor, t("Ordinateur")], [true, Smartphone, t("Téléphone")]] as const).map(([v, Icon, l]) => <button key={l} type="button" aria-pressed={phone === v} aria-label={l} title={l} onClick={() => setPhone(v)} className={`${iconBtn} aria-pressed:bg-blue aria-pressed:text-white`}><Icon className="size-5" /></button>)}</div></div>
-      <div inert lang={lang} dir={LANGS[lang].dir} className={`rounded-2xl bg-line/60 p-3 sm:p-8 ${ad.kind === "card" ? "grid justify-items-end" : ""}`}><div className={ad.kind === "card" ? "w-full max-w-96" : `mx-auto overflow-hidden rounded-3xl transition-[max-width] duration-500 ease-soft ${phone ? "max-w-[390px]" : ad.kind === "bar" || ad.image_url ? "max-w-[980px]" : "max-w-[620px]"}`}><AdvertView ad={{ ...ad, title: ad.title || t("Titre"), kind: ad.kind ?? "popup", theme: ad.theme ?? "night" }} /></div></div>
+      {!ad ? <p className="rounded-2xl border border-dashed border-line bg-white px-5 py-8 text-center">{t("Sans titre en {language}, cette publicité n’apparaît pas pour les visiteurs de cette langue.", { language: name })}</p> : <div inert lang={lang} dir={LANGS[lang].dir} className={`rounded-2xl bg-line/60 p-3 sm:p-8 ${ad.kind === "card" ? "grid justify-items-end" : ""}`}><div className={ad.kind === "card" ? "w-full max-w-96" : `mx-auto overflow-hidden rounded-3xl transition-[max-width] duration-500 ease-soft ${phone ? "max-w-[390px]" : ad.kind === "bar" || ad.image_url ? "max-w-[980px]" : "max-w-[620px]"}`}><AdvertView ad={{ ...ad, title: ad.title || t("Titre"), kind: ad.kind ?? "popup", theme: ad.theme ?? "night" }} /></div></div>}
     </section>
   );
 }
@@ -60,7 +61,7 @@ export function AdvertSource({ onPick }: { onPick: (v: Record<string, unknown>) 
     const found = all.find(([, x]) => x.id === key);
     if (!found) return;
     const [kind, x] = found, f = toForm(x, [{ name: "title", label: "", tr: true }, { name: "description", label: "", tr: true }]);
-    onPick({ title: f.title, body: f.description, image_url: x.image_url ?? null, cta_href: "/programmes/", ...(kind === "e" ? { ends_at: x.ends_at ?? x.starts_at } : {}) });
+    onPick({ title: f.title, body: f.description, image_url: x.image_url ? { fr: x.image_url } : {}, cta_href: "/programmes/", ...(kind === "e" ? { ends_at: x.ends_at ?? x.starts_at } : {}) });
   }
   const list = (k: string) => all.filter(([a]) => a === k).map(([, x]) => <option key={x.id} value={x.id}>{String(localizeRow(x, lang).title)}</option>);
   return <label className="mb-5 grid max-w-xl gap-1.5 font-medium text-ink">{t("Partir d’un événement ou d’un programme")}<select className="field" defaultValue="" onChange={(e) => pick(e.target.value)}><option value="">{t("Commencer sans modèle")}</option><optgroup label={t("Événements")}>{list("e")}</optgroup><optgroup label={t("Programmes")}>{list("p")}</optgroup></select></label>;

@@ -308,7 +308,6 @@
   "Nouvelle publicité": "New advert",
   "jusqu’au {date}": "until {date}",
   "Forme": "Format",
-  "Une affiche d’événement s’affiche en entier dans la fenêtre.": "An event poster is shown in full in the window.",
   "Couleur": "Colour",
   "Page où elle apparaît": "Page where it appears",
   "Vide : tout de suite.": "Empty: right away.",
@@ -395,5 +394,9 @@
   "La même adresse": "The same address",
   "Vérification…": "Checking…",
   "Vérifier et enregistrer": "Check and save",
-  "Activer la vérification en deux étapes": "Turn on two-step verification"
+  "Activer la vérification en deux étapes": "Turn on two-step verification",
+  "Affiche ou photo": "Poster or photo",
+  "Une affiche par langue : passez d’une langue à l’autre en haut de la page pour ajouter chacune.": "One poster per language: switch language at the top of the page to add each one.",
+  "Photo sans texte : la montrer dans toutes les langues": "Photo without words: show it in every language",
+  "Sans titre en {language}, cette publicité n’apparaît pas pour les visiteurs de cette langue.": "Without a title in {language}, this advert is not shown to visitors using that language."
 }
